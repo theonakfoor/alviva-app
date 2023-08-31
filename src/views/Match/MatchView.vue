@@ -1,0 +1,880 @@
+<template>
+
+    <head>
+        <meta name="viewport" content="width=device-width,height=device-height,initial-scale=0.4,user-scalable=no">
+    </head>
+
+    <v-progress-linear
+        class="g__loader"
+        indeterminate
+        v-if="this.loading"
+    ></v-progress-linear>
+    
+    <!-- BEGIN Player Info Dialog -->
+    <v-dialog
+        width="auto"
+        v-model="playerInfoDialog">
+        <div class="mv__playerInfo_container">
+
+            <div class="mv__playerInfo_eventHeader">
+                <img 
+                    :src="getPlayerInfo(this.overview.event.team, this.overview.event.playerId).userImage" 
+                    :class="{'g__playerAvatar': true, 'mv__playerInfo_avatar':true, 'blue':(this.overview.event.team == 0), 'red':(this.overview.event.team == 1), 'mt-10':true}">
+                <h2 class="mv__playerInfo_name mt-7">{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }} {{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).lastName }}</h2>
+                <p class="mv__playerInfo_event">{{ getEventLabel(this.overview.event.eventType) }}</p>
+                <hr class="mt-10 mb-8">
+                <p>{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }}'s Lifetime Stats</p>
+            </div>
+
+            <v-row class="mv__playerInfo_statRow mt-10">
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.goals }}</h3>
+                    goal(s)
+                </v-col>
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.penaltyKicks }}</h3>
+                    PK(s)
+                </v-col>
+
+            </v-row>
+
+            <v-row class="mv__playerInfo_statRow mt-10 mb-10">
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.ownGoals }}</h3>
+                    own goal(s)
+                </v-col>
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.fouls }}</h3>
+                    foul(s)
+                </v-col>
+
+            </v-row>
+
+            <v-row class="mv__playerInfo_statRow mt-10 mb-10">
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.yellowCards }}</h3>
+                    yellow card(s)
+                </v-col>
+
+                <v-col col="6" class="mv__playerInfo_statCol">
+                    <h3>{{ this.overview.stats.redCards }}</h3>
+                    red card(s)
+                </v-col>
+
+            </v-row>
+
+            <div class="mv__playerInfo_footer">
+                <h3 style="margin: 0; font-size: 45px;">{{ this.overview.stats.ejections }}</h3>
+                ejection(s)
+            </div>
+
+        </div>
+    </v-dialog>
+    <!-- END Player Info Dialog -->
+
+    <!-- BEGIN Team Survey Dialog -->
+    <v-dialog
+        width="auto"
+        v-model="teamSurveyDialog">
+        <div class="mv__teamSurvey_container">
+            <h1>Which team are you rooting for?</h1>
+
+            <v-row class="mt-4">
+
+                <v-col cols="6">
+                    <button class="mv__teamSurvey_teamButton blue" @click="setRootingTeam(0)">
+                        <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar large blue mt-10 mb-10">
+                        <br>
+                        <strong>
+                            {{ this.matchInfo.teams.team1.club.clubName }} <br> {{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}
+                        </strong>
+                    </button>
+                </v-col>
+
+                <v-col cols="6">
+                    <button class="mv__teamSurvey_teamButton red" @click="setRootingTeam(1)">
+                        <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar large red mt-10 mb-10">
+                        <br>
+                        <strong>{{ this.matchInfo.teams.team2.club.clubName }} <br> {{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</strong>
+                    </button>
+                </v-col>
+
+            </v-row>
+
+            <button class="mv__teamSurvey_teamButton grey mt-5" @click="setRootingTeam(2)">
+                I'm just watching
+            </button>
+
+        </div>
+    </v-dialog>
+    <!-- END Team Survey Dialog -->
+
+    <!-- BEGIN Conncetion Issue Dialog -->
+    <v-dialog
+        persistent
+        v-model="connectionIssueDialog"
+        width="auto">
+        <div class="mv__connectionIssue_container">
+            <v-icon icon="mdi-access-point-off" color="red"></v-icon>
+            <h1><strong>Real-Time Connection Lost</strong></h1>
+            <p class="mt-8">Information displayed will not be in sync with live events. Please check your internet connection and refresh the page.</p>
+            <button class="mt-10">Refresh</button>
+        </div>
+    </v-dialog>
+    <!-- END Connection Issue Dialog -->
+
+    <!-- BEGIN Main Container -->
+    <div class="mv__container" v-if="!this.loading">
+        
+        <!-- BEGIN Loading Overlay -->
+        <div class="mv__initialLoader" id="initialLoader">
+            
+            <div class="mv__initialLoader_landing">
+                
+                <v-img :src="logo" width="450"></v-img>
+                
+                <hr>
+
+                <div class="mt-15">
+                    <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
+                    <img :src="vsIcon" class="vs_icon">
+                    <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
+                </div>
+
+                <div class="mt-15">
+                    <h1>{{ this.matchInfo.teams.team1.club.clubName }} {{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</h1>
+					<h2>vs</h2>
+					<h1>{{ this.matchInfo.teams.team2.club.clubName }} {{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</h1>
+                </div>
+
+                <v-row class="mv__initialLoader_status">
+
+                    <v-col cols="1">
+                        <v-progress-circular
+                            indeterminate
+                            color="#6847ED"
+                            size="65"
+                        ></v-progress-circular>
+                    </v-col>
+
+                    <v-col cols="11" class="pl-15 my-auto">
+                        <span class="mv__initialLoader_message">{{ this.loadingMessage }}</span>
+                        <div class="mv__initialLoader_gameTimer" v-if="this.gameWaiting"><strong>{{ this.game.gameTimer }}</strong></div>
+                    </v-col>
+
+                </v-row>
+
+                <button class="mv__initialLoader_actionButton mt-12" @click="copyLink()" v-if="this.gameWaiting"><v-icon icon="mdi-link-variant" class="mr-2" color="#AC97FF"></v-icon> Copy Link</button>
+                <a href="/explore"><button class="mv__initialLoader_actionButton mt-5" v-if="this.gameWaiting"><v-icon icon="mdi-chevron-double-left" class="mr-2" color="#AC97FF"></v-icon> Back to All Matches</button></a>
+
+            </div>
+        
+        </div>
+        <!-- END Loading Overlay -->
+
+        <!-- BEGIN Nav Top -->
+        <div class="mv__navTop">
+
+            <div class="g__topGradient"></div>
+            
+            <!-- BEGIN Global Navigation -->
+            <div class="g__navHead">
+                <v-img :src="logo" width="400"></v-img>
+                <a href="/explore"><v-chip size="x-large" class="g__navChip active mt-5">Matches</v-chip> </a>
+                <a href="/explore?t=1"><v-chip size="x-large" class="g__navChip mt-5 ml-5">Player Leaderboard</v-chip></a>
+                <a href="/explore?t=2"><v-chip size="x-large" class="g__navChip mt-5 ml-5">Statistics</v-chip></a>
+            </div>
+            <!-- END Global Navigation -->
+
+            <!-- BEGIN Match Status -->
+            <div class="g__navStatus mv">
+
+                <!-- BEGIN Match Progress Bar -->
+                <v-progress-linear
+                    class="g__gameProgressBar"
+                    v-model="this.game.progress"
+                    color="#6847ED">
+                </v-progress-linear>
+                <!-- END Match Progress Bar -->
+
+                <div class="d-flex justify-space-between">
+                    
+                    <!-- BEGIN Match Status Indicator -->
+                    <div class="g__statusMessage">
+                        <div class="g__gameTimer">{{ this.game.gameTimer }} <span class="g__gameSubTimer" v-if="!this.gameWaiting && ( this.matchInfo.gameTime.period == 0 || this.matchInfo.gameTime.period == 2 )">{{ this.game.addlTime }}</span></div>                       
+                        <div class="d-flex align-start">
+                            <div>
+                                <div :class="{'g__halfIndicator':true, 'active':(this.matchInfo.gameTime.period == 0)}"></div> 
+                                <span class="g__indicatorLabel" v-if="this.matchInfo.gameTime.period == 0">{{ this.game.periodName }}</span>
+                                <span class="g__indicatorLabel" v-if="this.matchInfo.gameTime.period > 0"><strong>{{ this.game.firstHalfLength }}</strong></span>
+                            </div>
+                            <div>
+                                <div :class="{'g__halfIndicator':true, 'halftime':true, 'active':(this.matchInfo.gameTime.period == 1)}"></div> 
+                                <span class="g__indicatorLabel" v-if="this.matchInfo.gameTime.period == 1">{{ this.game.periodName }}</span>
+                            </div>
+                            <div>
+                                <div :class="{'g__halfIndicator':true, 'active':(this.matchInfo.gameTime.period == 2)}"></div>
+                                <span class="g__indicatorLabel" v-if="this.matchInfo.gameTime.period == 2">{{ this.game.periodName }}</span>
+                                <span class="g__indicatorLabel" v-if="this.matchInfo.gameTime.period > 2"><strong>{{ this.game.secondHalfLength }}</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- END Match Status Indicator -->
+
+                    <!-- BEGIN Team Logos -->
+                    <div class="mv__navStatus_teams my-auto">
+                        <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
+                        <img :src="vsIcon" class="vs_icon">
+                        <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
+                    </div>
+                    <!-- END Team Logos -->
+
+                </div>
+
+            </div>
+            <!-- END Match Status -->
+
+        </div>
+        <!-- END Nav Top -->
+
+        <!-- BEGIN Match Content -->
+        <div class="mv__matchContent">
+
+            <!-- BEGIN Overall Score View -->
+            <div class="mv__scoreBox overall">
+
+                <div class="title">
+                    <span class="mv__contentLabel">Overall Score</span>
+                </div>
+
+                <v-row class="mt-2">
+
+                    <v-col cols=6 class="mv__teamScore">
+                        
+                        <div class="mv__score">
+                            <span class="g__gradientText blue">{{ this.matchInfo.match.team1.score }}</span>
+                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore > this.matchInfo.match.team2.overallScore"></v-icon>
+                        </div>
+
+                        <v-chip class="mv__pkScore blue mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team1.penaltyKickScore }}</v-chip>
+                        <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
+
+                        <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</span>
+                        <span class="mv__coachName">{{ this.matchInfo.teams.team1.coach.lastName }}</span>
+
+                    </v-col>    
+
+                    <v-col cols=6 class="mv__teamScore">
+
+                        <div class="mv__score">
+                            <span class="g__gradientText red">{{ this.matchInfo.match.team2.score }}</span>
+                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore < this.matchInfo.match.team2.overallScore"></v-icon>
+                        </div>
+
+                        <v-chip class="mv__pkScore red mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team2.penaltyKickScore }}</v-chip>
+                        <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
+
+                        <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</span>
+                        <span class="mv__coachName">{{ this.matchInfo.teams.team2.coach.lastName }}</span>
+
+                    </v-col>
+
+                </v-row>
+
+            </div>
+            <!-- END Ovearll Score View -->
+
+            <!-- BEGIN Yellow Card Display 
+            <div class="mv__scoreBox">
+                <v-row>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__eventScore blue">{{ this.team1Scores['YELLOW_CARD'] }}</span>
+                    </v-col>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__contentLabel">Yellow Cards</span>
+                    </v-col>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__eventScore red">{{ this.team2Scores['YELLOW_CARD'] }}</span>
+                    </v-col>
+
+                </v-row>
+            </div>
+             END Yellow Card Display -->
+
+            <!-- BEGIN Red Card Display 
+            <div class="mv__scoreBox">
+                <v-row>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__eventScore blue">{{ this.team1Scores['RED_CARD'] }}</span>
+                    </v-col>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__contentLabel">Red Cards</span>
+                    </v-col>
+
+                    <v-col cols="4" class="mv__subScore my-auto">
+                        <span class="mv__eventScore red">{{ this.team2Scores['RED_CARD'] }}</span>
+                    </v-col>
+
+                </v-row>
+            </div>
+             END Red Card Display -->
+
+            <div class="mv__contentLabel events">Match Events</div>
+
+            <!-- BEGIN Match Events -->
+            <div class="mv__eventBox" id="eventBox">
+
+                <ul class="mt-6" v-if="this.loadEvents">
+
+                    <!-- BEGIN Game Kickoff Event -->
+                    <li>
+                        <div class="mv__timeline">
+                            <span class="circle main"></span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="mv__timeline content gameStart">
+                            <span class="eventTitle">Game Kickoff</span>
+                            <span class="eventTime">{{ this.momentUnix(this.matchInfo.gameTime.startTime).format("h:mm A") }}</span>
+                        </div>
+                    </li>
+                    <!-- END Game Kickoff Event -->
+
+                    <!-- BEGIN No Events Alert -->
+                    <li v-if="this.matchInfo.match.events == null || this.matchInfo.match.events.length == 0">
+                        <div class="mv__timeline">
+                            <span class="circle"></span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="mv__timeline content noEvents">
+                            <strong> <span style="font-size: 45px;">No Events Yet</span> </strong>
+                            <span style="font-size: 35px;">Events will show up here when score keepers log them.</span>
+                        </div>
+                    </li>
+                    <!-- END No Events Alert -->
+
+                    <!-- BEGIN Events List -->
+                    <li v-for="event in this.matchInfo.match.events" :id="event.eventID" @click="openOverview(event)">
+                        <div class="mv__timeline">
+                            <span :class="{'circle': true, 'blue':(event.team == 0), 'red':(event.team == 1), 'main':(event.eventType == 'PENALTY_KICK_PERIOD_INITIATED')}"></span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="mv__timeline content" :id="`${event.eventID}content`" v-if="event.eventType != 'PENALTY_KICK_PERIOD_INITIATED'">
+                            <v-row class="content_container">
+                                <v-col cols="2" class="player_image my-auto">
+                                    <img :src="getPlayerInfo(event.team, event.playerId).userImage" class="g__playerAvatar">
+                                </v-col>
+
+                                <v-col cols="7" class="my-auto">
+                                    <span class="mv__playerName">{{ getPlayerInfo(event.team, event.playerId).firstName }} {{ getPlayerInfo(event.team, event.playerId).lastName }}</span>
+                                    <span class="mv__eventLabel">{{ getEventLabel(event.eventType) }}</span>
+                                </v-col>
+
+                                <v-col cols="3" class="pull_right my-auto">
+                                    <span class="mv__gameTimeLabel">{{ event.gameTime }}</span>
+                                </v-col>
+                            </v-row>
+                        </div>
+
+                        <div class="mv__timeline content gameStart" :id="`${event.eventID}content`" v-if="event.eventType == 'PENALTY_KICK_PERIOD_INITIATED'">
+                            <span class="eventTitle dmSans">Match has entered <span class="poppins">Penalty Kicks</span></span>
+                            <span class="eventTime">{{ this.momentUnix(this.matchInfo.gameTime.startTime + (event.second*1e3)).format("h:mm A") }}</span>
+                        </div>
+
+                        <v-row v-if="event.eventType == 'GOAL' || event.eventType == 'OWN_GOAL' || event.eventType == 'PENALTY_KICK'">
+                            <v-col cols="12" class="g__align_center my-auto">
+                                <span class="mv__eventsThumbScore blue">{{ (event.gameTime == 'PK') ? event.score.team1PenaltyKicks : event.score.team1 }}</span> <span class="mv__eventsThumbScore red">{{ (event.gameTime == 'PK') ? event.score.team2PenaltyKicks : event.score.team2 }}</span>
+                            </v-col>
+                        </v-row>
+                    </li>
+                    <!-- END Events List -->
+
+                </ul>
+
+                <div class="mv__tip d-flex justify-space-between my-4" v-if="this.matchInfo.match.events.length > 0 && this.showTip && this.$cookies.get('showTip') != 'false'">
+                    <div class="d-flex align-start">
+                        <v-chip color="#6847ED" class="mv__tipChip mr-3">Tip</v-chip> 
+                        <p class="my-auto">Tap an event to view that player's statistics!</p>
+                    </div>
+                    <v-icon icon="mdi-close" class="close_button my-auto" @click="this.$cookies.set('showTip', false, '30d'); this.showTip = false"></v-icon>
+                </div>
+
+                <center>
+                    <p class="mv__eventsEnd mt-1">You have reached the end of match events.</p>
+                    <img :src="logoGrey" width="125" class="mt-3">
+                    <p class="g__legal mt-3">&copy; {{ new Date().getFullYear() }} Alviva, LLC.</p>
+                </center>
+
+            </div>
+            <!-- END Match Events -->
+
+        </div>
+        <!-- END Match Content-->
+
+        <!-- BEGIN Footer -->
+        <div class="mv__footer">
+            <v-row class="rowContainer">
+
+                <v-col cols="6" class="pull_left my-auto">
+                    <v-chip
+                        class="mv__statusIndicator ml-2 mt-0"
+                        :color="getMatchStatus('color')">
+                        <div :class="{'mv__statusPulse':true, 'spinner-grow': true, 'text-success': (this.connectionState == 0), 'text-danger': (this.connectionState == 2 || this.connectionState == 3), 'text-warning': (this.connectionState == 1), 'mr-4':true}" role="status" v-if="this.matchInfo.gameTime.period < 4"></div>
+                        {{ getMatchStatus('message') }}
+                    </v-chip>
+
+                    <v-chip
+                        class="mv__statusIndicator ml-3"
+                        color="#a6a6a6"
+                        v-if="this.matchInfo.gameTime.period != 4">
+                        <v-icon icon="mdi-eye" class="mr-3"></v-icon>
+                        {{ this.viewerCount }}
+                    </v-chip>
+                </v-col>
+
+                <v-col cols="6" class="my-auto">
+                    <button class="mv__copyLink" @click="copyLink()"><v-icon icon="mdi-link-variant" class="mr-2" style="color: #AC97FF"></v-icon> Copy Link</button>
+                </v-col>
+
+            </v-row>
+        </div>
+        <!-- END Footer -->
+
+    </div>
+    <!-- END Main Container -->
+
+</template>
+
+<script>
+import '../../assets/match.css';
+import logo from '../../assets/images/logo.svg';
+import logoGrey from '../../assets/images/logogrey.svg';
+import vsIcon from '../../assets/images/vs.svg';
+
+export default {
+    data() {
+        return {
+            loading: true,
+            loadEvents: false,
+            matchId: location.pathname.substring(7).replace("/", ""),
+            rootingTeam: null,
+            connectionIssueDialog: false,
+            teamSurveyDialog: false,
+            playerInfoDialog: false,
+            overview: {
+                event: null,
+                stats: null
+            },
+            game: {
+                gameTimer: "00:00",
+                gameSubTimer: "00",
+                addlTime: "",
+                progress: 0,
+                periodName: "1st Half",
+                firstHalfLength: "",
+                secondHalfLength: ""
+            },
+            team1Scores: {
+                'YELLOW_CARD': 0,
+                'RED_CARD': 0,
+            },
+            team2Scores: {
+                'YELLOW_CARD': 0,
+                'RED_CARD': 0,
+            },
+            gameWaiting: false,
+            statusMessage: "Initializing...",
+            loadingMessage: "Fetching game data...",
+            matchInfo: null,
+            showTip: true,
+            connectionState: 0,
+            viewerCount: 0,
+            logo,
+            logoGrey,
+            vsIcon
+        }
+    },
+    async mounted() {
+        Pusher.logToConsole = true;
+        this.rootingTeam = this.$cookies.get(`rootingTeam-${this.matchId}`);
+        this.matchInfo = await this.$store.dispatch('match/getMatchById', {
+            matchId: this.matchId
+        });
+        this.initPlayerList();
+        this.initPusherConnection();
+        this.teamSurveyDialog = (this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
+        setTimeout(() => { 
+            this.initGame(); 
+            this.teamSurveyDialog = (this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
+            setTimeout(() => { 
+                $("#eventBox").css("max-height", `${Math.floor($("#eventBox").outerHeight())}px`);
+                this.loadEvents = true;
+            }, 100);
+            setTimeout(() => { this.updateEvents(); }, 150);
+        }, 500);
+        this.loading = false;
+    },
+    created() {
+        document.addEventListener("visibilitychange", this.handleVisibilityChange);
+    },
+    methods: {
+        momentUnix: function (time) {
+            return moment.unix((time)/1000);
+        },
+        pad(num) {
+            return ("0" + parseInt(num)).substr(-2);
+        },
+        setRootingTeam(team) {
+            this.rootingTeam = team;
+            this.$cookies.set(`rootingTeam-${this.matchId}`, team, '30d');
+            this.teamSurveyDialog = false;
+        },
+        initGame() {
+            let now = new Date();
+            let start = new Date(this.matchInfo.gameTime.startTime);
+            if(now < start) {
+                this.initCountdown();
+            } else {
+                if( this.matchInfo.match.team1 == null || !("score" in this.matchInfo.match.team1)) {
+                    this.matchInfo.match.team1 = { score: 0 };
+                }
+                if( this.matchInfo.match.team2 == null || !("score" in this.matchInfo.match.team2)) {
+                    this.matchInfo.match.team2 = { score: 0 };
+                }
+                this.gameWaiting = false;
+                $("#initialLoader").addClass("mv__slideout");
+                this.initGameTimer();
+                this.calcEventTypes();
+                this.updateEvents();
+            }
+        },
+        initCountdown() {
+            let now = new Date();
+            let start = new Date(this.matchInfo.gameTime.startTime);
+            if(now < start) {
+                let remain = ((start - now) / 1000);
+                this.game.gameTimer = `${this.pad(Math.trunc( (remain / 60) / 60 ) % 60)}:${this.pad(Math.trunc(remain / 60) % 60)}:${this.pad(remain % 60)}`;
+                this.loadingMessage = "Match will begin in";
+                this.gameWaiting = true;
+                setTimeout(() => { this.initCountdown() }, 1000);
+            } else {
+                $("#initialLoader").addClass("mv__slideout");
+                this.initGame();
+            }
+        },
+        initGameTimer() {
+            let now = new Date();
+            let start = new Date(this.matchInfo.gameTime.startTime);
+            let remain = ((now - start) / 1000);
+            let gmm = null;
+            let addl = null;
+            if(now > start) {
+                switch(this.matchInfo.gameTime.period) {
+                    // First half
+                    case 0:
+                        this.game.gameTimer = `${Math.trunc(remain / 60)}:${this.pad(remain % 60)}`;
+                        this.game.progress = Math.floor((remain/this.matchInfo.gameTime.halfLength) * 100);
+                        this.game.periodName = "1st Half";
+                        if(remain >= this.matchInfo.gameTime.halfLength) {
+                            addl = Math.floor( (remain / 60) - (this.matchInfo.gameTime.halfLength/60) ) ;
+                            gmm = this.matchInfo.gameTime.halfLength/60;
+                            this.game.gameSubTimer = `${gmm}'+${addl}`;
+                            this.game.addlTime = `+${addl}`;
+                        } else {      
+                            gmm = Math.floor(remain / 60);
+                            this.game.gameSubTimer = `${gmm}'`;
+                            this.game.addlTime = "";
+                        }
+                        break;
+                    // Halftime
+                    case 1:
+                        this.game.gameTimer = `${Math.trunc( (remain-this.matchInfo.gameTime.firstHalfLength) / 60)}:${this.pad( (remain-this.matchInfo.gameTime.firstHalfLength) % 60)}`;
+                        this.game.progress = Math.floor(( (remain-this.matchInfo.gameTime.firstHalfLength)/this.matchInfo.gameTime.halftimeLength) * 100);
+                        this.game.periodName = "Halftime";
+                        this.game.gameSubTimer = "";
+                        this.game.addlTime = "";
+                        break;
+                    // Second Half
+                    case 2:
+                        this.game.gameTimer = `${Math.trunc( ((remain-(this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength)) + this.matchInfo.gameTime.halfLength) / 60)}:${this.pad(  ((remain-(this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength)) + this.matchInfo.gameTime.halfLength) % 60)}`;
+                        this.game.progress = Math.floor(( (remain-(this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength))/this.matchInfo.gameTime.halfLength) * 100);
+                        this.game.periodName = "2nd Half";
+                        if(remain >= (this.matchInfo.gameTime.actualHalftimeLength + this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.halfLength )) {
+                            addl = Math.floor( (remain / 60) - ((this.matchInfo.gameTime.actualHalftimeLength + this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.halfLength)/60) ) ;
+                            gmm = Math.floor( (this.matchInfo.gameTime.halfLength*2)/60);
+                            this.game.gameSubTimer = `${gmm}'+${addl}`;
+                            this.game.addlTime = `+${addl}`;
+                        } else {
+                            gmm = Math.floor( ((remain - this.matchInfo.gameTime.actualHalftimeLength - this.matchInfo.gameTime.firstHalfLength)+this.matchInfo.gameTime.halfLength) / 60);
+                            this.game.gameSubTimer = `${gmm}'`;
+                            this.game.addlTime = "";
+                        }
+                        break;
+                    // Penalty Kicks
+                    case 3: 
+                        this.game.periodName = "";
+                        this.game.gameSubTimer = "";
+                        this.game.addlTime = "";
+                        this.game.gameTimer = "Penalty Kicks";
+                        this.game.progress = 100;
+                        break;
+                    // Game Finished
+                    case 4: 
+                        this.game.gameFinished = true;
+                        this.game.periodName = "";
+                        this.game.gameSubTimer = "";
+                        this.game.addlTime = "";
+                        this.game.gameTimer = "Final Score";
+                        this.game.progress = 100;
+                        break;
+                }
+                if(this.matchInfo.gameTime.period > 0) {
+                    if(this.matchInfo.gameTime.firstHalfLength > this.matchInfo.gameTime.halfLength) {
+                        this.game.firstHalfLength = `${this.matchInfo.gameTime.halfLength/60}'+${Math.floor( (this.matchInfo.gameTime.firstHalfLength / 60) - (this.matchInfo.gameTime.halfLength/60) )}`;
+                    } else {
+                        this.game.firstHalfLength = `${this.matchInfo.gameTime.halfLength/60}'`;
+                    }
+                }
+                if(this.matchInfo.gameTime.period > 2) {
+                    if(this.matchInfo.gameTime.secondHalfLength > this.matchInfo.gameTime.halfLength) {
+                        this.game.secondHalfLength = `${this.matchInfo.gameTime.halfLength/60}'+${Math.floor( (this.matchInfo.gameTime.secondHalfLength / 60) - (this.matchInfo.gameTime.halfLength/60) )}`;
+                    } else {
+                        this.game.secondHalfLength = `${this.matchInfo.gameTime.halfLength/60}'`;
+                    }
+                }
+            }
+            setTimeout(() => { this.initGameTimer(); }, 1000);
+        },
+        calcEventTypes() {
+            this.team1Scores = {
+                'YELLOW_CARD': 0,
+                'RED_CARD': 0,
+            };
+            this.team2Scores = {
+                'YELLOW_CARD': 0,
+                'RED_CARD': 0,
+            }
+            this.matchInfo.match.events.forEach( (event) => {
+                if(event.team == 0) {
+                    try { this.team1Scores[event.eventType] += 1 } catch(e) {}
+                } else {
+                    try { this.team2Scores[event.eventType] += 1 } catch(e) {}
+                }
+            });
+        },
+        updateEvents() {
+            this.matchInfo.match.events.forEach( (event) => {
+                $(`#${event.eventID}`).removeClass("fade-in");
+                $(`#${event.eventID}content`).removeClass("mv__ripple");
+            });     
+            try {
+                var latest = this.matchInfo.match.events[this.matchInfo.match.events.length-1];
+                $(`#${latest.eventID}`)[0].scrollIntoView({behavior: 'smooth'});
+                $(`#${latest.eventID}`).removeClass("fade-in");
+                if(latest.eventType != 'PENALTY_KICK_PERIOD_INITIATED') 
+                    $(`#${latest.eventID}content`).addClass("mv__ripple");
+            } catch(e) { }
+        },
+        handleVisibilityChange(e) {
+            if(this.matchInfo.gameTime.period != 4 && !document.hidden)                    
+                location.reload();
+        },
+        async openOverview(event) {
+            if(event.playerId != undefined && event.playerId != null) {
+                this.overview.stats = await this.$store.dispatch('player/getPlayerStatsById', {
+                    playerId: event.playerId
+                });
+                this.overview.event = event;
+                this.playerInfoDialog = true;
+            }
+        },
+        getPlayerInfo(team, id) {
+            return this.matchInfo.teams[`team${team+1}`].players.find(p => ('playerId' in p) ? (p.playerId == id) : (p.userId == id));
+        },
+        getEventLabel(eventType) {
+            return (eventType == "GOAL") ? "scored a goal" : (eventType == "FOUL") ? "received a foul" : (eventType == "YELLOW_CARD") ? "received a Yellow Card" : (eventType == "RED_CARD") ? "received a Red Card" : (eventType == "EJECTION") ? "was ejected from the game" : (eventType == "PENALTY_KICK") ? "scored a goal, penalty kick" : (eventType == "OWN_GOAL") ? "scored an own goal" : (eventType == "HEADER_GOAL") ? "scored a goal, header goal" : "";
+        },
+        getMatchStatus(type) {
+            return (type == 'color') ? ((this.matchInfo.gameTime.period == 4) ? '#6847ed' : (this.connectionState == 0) ? 'green' : (this.connectionState == 1) ? '#f2b90d' : 'red') : ((this.matchInfo.gameTime.period < 4) ? this.statusMessage : 'Completed Match');
+        },
+        initPlayerList() {
+            if(this.matchInfo.teams.team1.coach != null) { this.matchInfo.teams.team1.players.push(this.matchInfo.teams.team1.coach); }
+            if(this.matchInfo.teams.team1.assistantCoaches != null) { this.matchInfo.teams.team1.assistantCoaches.forEach( (coach) => this.matchInfo.teams.team1.players.push(coach) ); }
+            if(this.matchInfo.teams.team2.coach != null) { this.matchInfo.teams.team2.players.push(this.matchInfo.teams.team2.coach); } 
+            if(this.matchInfo.teams.team2.assistantCoaches) { this.matchInfo.teams.team2.assistantCoaches.forEach( (coach) => this.matchInfo.teams.team2.assistantCoaches.push(coach) ); }
+            if(!Array.isArray(this.matchInfo.match.events)) { this.matchInfo.match.events = []; }
+            if(this.matchInfo.match.team1 == null || !("score" in this.matchInfo.match.team1)) {
+                this.matchInfo.match.team1 = { score: 0 }
+            }
+            if(this.matchInfo.match.team2 == null || !("score" in this.matchInfo.match.team2)) {
+                this.matchInfo.match.team2 = { score: 0 }
+            }
+        },
+        convertEventObj(event) {
+            var data = {
+                eventID: event.EventID,
+                eventType: event.EventType,
+                gameTime: event.GameTime,
+                second: event.Second,
+                team: event.Team,
+                playerId: event.PlayerId
+            };
+            if('Score' in event && event.Score != null) {
+                data['score'] = {
+                    team1: event.Score.Team1,
+                    team2: event.Score.Team2,
+                    team1Overall: event.Score.Team1Overall,
+                    team2Overall: event.Score.Team2Overall,
+                    team1PenaltyKicks: event.Score.Team1PenaltyKicks,
+                    team2PenaltyKicks: event.Score.Team2PenaltyKicks
+                };
+            }
+            return data;
+        },
+        initPusherConnection() {
+            if(this.matchInfo.gameTime.period < 4) {
+                var pusher = new Pusher('3a00d70ea1143e086a6a', {
+                    cluster: 'us3'
+                });
+                var channel = pusher.subscribe(this.matchId);
+                pusher.connection.bind("initialized", () => {
+                    this.connectionState = 0;
+                    this.statusMessage = "Initializing...";
+                    this.loadingMessage = "Initializing real-time connection...";
+                });
+                pusher.connection.bind("connecting", () => {
+                    this.connectionState = 1;
+                    this.statusMessage = "Connecting...";
+                    this.loadingMessage = "Connecting...";
+                });
+                pusher.connection.bind("connected", () => {
+                    this.connectionState = 2;
+                    this.statusMessage = "Live Match";
+                    this.loadingMessage = "Connection established";
+                });
+                pusher.connection.bind("unavailable", () => {
+                    this.connectionState = 3;
+                    this.statusMessage = "Disconnected";
+                    this.loadingMessage = "Unable to connect";
+                    this.connectionIssueDialog = true;
+                });
+                channel.bind('pusher:subscription_count', (data) => {
+                    this.viewerCount = data.subscription_count;
+                });
+                channel.bind('GameStart', (data) => {
+                    this.matchInfo.gameTime.startTime = new Date().getTime();
+                    this.matchInfo.match.team1 = { score:0 };
+                    this.matchInfo.match.team2 = { score:0 };
+                });
+                channel.bind('Event', (data) => {
+                    let eventData = this.convertEventObj(data.Event);
+
+                    if(this.matchInfo.match.events == null)
+                        this.matchInfo.match.events = [];
+
+                    let eventExists = this.matchInfo.match.events.find(item => item.eventID == data.Event.EventID) !== undefined;
+
+                    if(!eventExists) 
+                        this.matchInfo.match.events.push(eventData);
+            
+                    if(data.Event.Score != undefined && data.Event.Score != null) {
+                        this.matchInfo.match.team1.score = data.Event.Score.Team1;
+                        this.matchInfo.match.team2.score = data.Event.Score.Team2;
+                        this.matchInfo.match.team1.overallScore = data.Event.Score.Team1Overall;
+                        this.matchInfo.match.team2.overallScore = data.Event.Score.Team2Overall;
+                        this.matchInfo.match.team1.penaltyKickScore = data.Event.Score.Team1PenaltyKicks;
+                        this.matchInfo.match.team2.penaltyKickScore = data.Event.Score.Team2PenaltyKicks;
+                    }
+                    this.calcEventTypes();
+                    setTimeout(() => { this.updateEvents(); }, 50);
+                });
+                channel.bind('HalfLength', (data) => {
+                    this.matchInfo.gameTime.halfLength = data.HalfLength;
+                });
+                channel.bind('HalftimeLength', (data) => {
+                    this.matchInfo.gameTime.halftimeLength = data.HalftimeLength;
+                });
+                channel.bind('PeriodChange', (data) => {
+                    this.matchInfo.gameTime.period = data.Period;
+                    switch(data.Period) {
+                        case 1:
+                            this.game.periodName = "Halftime";
+                            break;
+                        case 2:
+                            this.game.periodName = "2nd Half";
+                            break;
+                        case 3:
+                            this.game.gameTimer = "Penalty Kicks";
+                            this.game.gameSubTimer = "PK";
+                            this.game.periodName = "";
+                            this.game.addlTime = "";
+                            break;
+                        case 4:
+                            this.game.gameTimer = "Final Score";
+                            this.game.gameFinished = true;
+                            this.game.gameSubTimer = "";
+                            this.game.periodName = "";
+                            break;
+                    }
+                });
+                channel.bind('FirstHalfLength', (data) => {
+                    this.matchInfo.gameTime.firstHalfLength = data.FirstHalfLength;
+                });
+                channel.bind('SecondHalfLength', (data) => {
+                    this.matchInfo.gameTime.secondHalfLength = data.SecondHalfLength;
+                });
+                channel.bind('ActualHalftimeLength', (data) => {
+                    this.matchInfo.gameTime.actualHalftimeLength = data.ActualHalftimeLength;
+                });
+                channel.bind('GameEnd', (data) => {
+                    this.game.gameFinished = true;
+                    this.game.periodName = "";
+                    this.game.gameSubTimer = "";
+                    this.game.gameTimer = "Final Score";
+                });
+                channel.bind('UpdateEvent', (data) => {
+                    this.matchInfo.match.events = [];
+                    data.Event.Events.forEach( (matchEvent) => {
+                        this.matchInfo.match.events.push(this.convertEventObj(matchEvent));
+                    });
+                    this.matchInfo.match.team1.score = data.Event.Team1.Score;
+                    this.matchInfo.match.team2.score = data.Event.Team2.Score;
+                    this.matchInfo.match.team1.overallScore = data.Event.Team1.OverallScore;
+                    this.matchInfo.match.team2.overallScore = data.Event.Team2.OverallScore;
+                    this.matchInfo.match.team1.penaltyKickScore = data.Event.Team1.PenaltyKickScore;
+                    this.matchInfo.match.team2.penaltyKickScore = data.Event.Team2.PenaltyKickScore;
+                    this.calcEventTypes();
+                });
+                channel.bind('DeleteEvent', (data) => {
+                    this.matchInfo.match.events = [];
+                    data.Event.Events.forEach( (matchEvent) => {
+                        this.matchInfo.match.events.push(this.convertEventObj(matchEvent));
+                    });
+                    this.matchInfo.match.team1.score = data.Event.Team1.Score;
+                    this.matchInfo.match.team2.score = data.Event.Team2.Score;
+                    this.matchInfo.match.team1.overallScore = data.Event.Team1.OverallScore;
+                    this.matchInfo.match.team2.overallScore = data.Event.Team2.OverallScore;
+                    this.matchInfo.match.team1.penaltyKickScore = data.Event.Team1.PenaltyKickScore;
+                    this.matchInfo.match.team2.penaltyKickScore = data.Event.Team2.PenaltyKickScore;
+                    this.calcEventTypes();
+                });
+            }
+        },
+        copyLink() {
+            navigator.clipboard.writeText(`https://alviva.live/${this.matchId}`);
+        }
+    }
+}
+</script>
