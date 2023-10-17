@@ -3,126 +3,151 @@ import Api from "@/services/api";
 export default {
     namespaced: true,
     state: {
-        matchData: {},
-        matchesData: {},
-        searchResults: {}
+        userMatchData: {},
+        matchListData: {}
     },
     mutations: {
-        SET_MATCH_DATA(state, matchData) {
-            state.matchData = matchData;
+        SET_USER_MATCH_DATA(state, data) {
+            state.userMatchData = data;
         },
-        SET_MATCHES_DATA(state, matchesData) {
-            state.matchesData = matchesData;
-        },
-        SET_SEARCH_DATA(state, searchData) {
-            state.searchData = searchData;
+        SET_MATCH_LIST_DATA(state, data) {
+            state.matchListData = data;
         }
     },
     actions: {
-        async getMatches({commit}, data) {
-
-            let body = JSON.stringify(data);
-
-            let response = await Api().post('matches/list', body);
-
-            commit('SET_MATCHES_DATA', response.data)
-            return response.data;
-
-        },
         async getMatchById({commit}, data) {
-
             let response = await Api().get(`matches/${data.matchId}`);
-
-            commit('SET_MATCH_DATA', response.data)
             return response.data;
-
         },
-        async processAttendance({commit}, data) {
-            
-            let body = JSON.stringify({
-                team: data.team,
-                attendance: data.attendance
+        async getScorekeeperMatchById({commit}, data) {
+            try {
+                let response = await Api().get(`matches/scorekeeper/${data.matchId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+                return (response.status == 200) ? response.data : false;
+            } catch(e) { return false; }
+        },
+        async getUserMatches({commit}, data) {
+            let response = await Api().get(`matches?dateOffset=${-(new Date().getTimezoneOffset())}&offset=${data.offset}&type=${data.type}`, {
+                headers: {
+                    'Authorization': `Bearer ${data.accessToken}`
+                }
             });
 
-            let response = await Api().put(`matches/${data.matchId}/attendance`, body);
-
-            if(response.status == 204)
-                return true;
-            
-            return false;
+            commit('SET_USER_MATCH_DATA', response.data)
+            return response.data;
+        },
+        async deleteMatchById({commit}, data) {
+            try {
+                let response = await Api().delete(`matches/${data.matchId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+    
+                return (response.status == 204);
+            } catch(e) { return false; }
         },
         async updateMatchById({commit}, data) {
-            
-            let matchId = data.matchId;
-            
-            delete data.matchId;
+            try {
 
-            let body = JSON.stringify(data);
+                let temp = {
+                    ...data
+                };
+                delete temp.accessToken;
+                delete temp.matchId;
+                let body = JSON.stringify(temp);
 
-            let response = await Api().put(`matches/${matchId}`, body);
-
-            if(response.status == 204)
-                return true;
-            
-            return false;
-        },
-        async addMatchEvent({commit}, data) {
-
-            let body = JSON.stringify({
-                team: data.team,
-                eventType: data.eventType,
-                playerID: data.playerId,
-                gameTime: data.gameTime,
-                second: data.second
-            });
-
-            let response = await Api().put(`matches/${data.matchId}/events`, body);
-            
-            if(response.status == 201)
-                return response.data.eventID;
-            else
-                return false;
-
+                let response = await Api().put(`matches/${data.matchId}`, body, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+    
+                return (response.status == 204);
+            } catch(e) { return false; }
         },
         async updateMatchEvent({commit}, data) {
+            try {
+                let body = JSON.stringify({
+                    team: data.team,
+                    eventType: data.eventType,
+                    playerID: data.playerId,
+                    gameTime: data.gameTime,
+                    second: data.second
+                });
 
-            let body = JSON.stringify({
-                team: data.team,
-                eventType: data.eventType,
-                playerID: data.playerId,
-                gameTime: data.gameTime,
-                second: data.second
-            });
+                let response = await Api().put(`matches/${data.matchId}/events/${data.eventId}`, body, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
 
-            let response = await Api().put(`matches/${data.matchId}/events/${data.eventId}`, body);
-            
-            return (response.status == 201) ? response.data.eventID : false;
-
+                return (response.status == 201);
+            } catch(e) { return false; }
         },
         async deleteMatchEvent({commit}, data) {
-            
-            let response = await Api().delete(`matches/${data.matchId}/events/${data.eventId}`);
-            
-            return (response.status == 204)
+            try {
+                let response = await Api().delete(`matches/${data.matchId}/events/${data.eventId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+                return (response.status == 204);
+            } catch(e) { return false; }
+        },
+        async processAttendance({commit}, data) {
+            try {
+                let body = JSON.stringify({
+                    team: data.team,
+                    attendance: data.attendance
+                });
 
+                let response = await Api().put(`matches/${data.matchId}/attendance`, body, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+
+                return (response.status == 204);
+            } catch(e) { return false; }
+        },
+        async addMatchEvent({commit}, data) {
+            try {
+                let temp = { ...data };
+                delete temp.matchId;
+                delete temp.accessToken;
+                
+                let response = await Api().post(`matches/${data.matchId}/events`, JSON.stringify(temp), {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                });
+
+                return (response.status == 201) ? response.data.eventID : false;
+            } catch(e) { return false; }
+        },
+        async listMatches({commit}, data) {
+            let body = ('searchTeams' in data) ? JSON.stringify({ searchTeams: data.searchTeams }) : null;
+            let response = await Api().post(`matches/list?dateOffset=${-(new Date().getTimezoneOffset())}&offset=${data.offset}&type=${data.type}`, body);
+
+            commit('SET_MATCH_LIST_DATA', response.data)
+            return response.data;
         },
         async createMatch({commit}, data) {
+            let temp = { ...data };
+            delete temp.accessToken;
+            let body = JSON.stringify(temp);
 
-            let body = JSON.stringify({
-                startTime: data.startTime,
-                team1: data.team1,
-                team2: data.team2,
-                location: data.location,
-                TGSID: data.TGSID
+            let response = await Api().post('matches', body, {
+                headers: {
+                    'Authorization': `Bearer ${data.accessToken}`
+                }
             });
-
-            let response = await Api().post('matches', body);
-
-            if(response.status == 201)
-                return response.data;
-            else
-                return false;
-
+    
+            return response.data;
         }
     },
     getters: {

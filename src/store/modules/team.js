@@ -40,7 +40,7 @@ export default {
             let response = await Api().get(`teams/${data.teamId}/playercards`);
 
             commit('SET_TEAM_CARD_DATA', response.data.playerCards)
-            return response.data.playerCards;
+            return response.data;
 
         }
     },

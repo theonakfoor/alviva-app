@@ -8,6 +8,59 @@ body,html {
     height: 10px !important;
 }
 
+.g__teamStory {
+    background: linear-gradient(to top right, #AC97FF, #3011AD);
+    padding: 8px;
+    border-radius: 1000px;
+}
+
+.g__teamStory.empty {
+    background: #d3d3d3 !important;
+}
+
+.e__recap {
+    background: linear-gradient(to top right, #AC97FF, #3011AD);
+    padding: 5px;
+    border-radius: 1000px;
+    display: inline-block !important;
+}
+
+.e__recap.empty {
+    background: #d3d3d3 !important;
+}
+
+.e__recapAvatar {
+    width: 125px !important;
+    height: 125px !important;
+    max-width: 125px !important;
+    max-height: 125px !important;
+    border: 8px solid white !important;
+    border-radius: 1000px !important;
+    background: white !important;
+}
+
+.g__teamAvatar {
+    width: 200px; 
+    height: 200px;
+    border: 8px solid white;
+    border-radius: 1000px;
+    background: white;
+}
+
+.g__avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 1000px;
+}
+
+.g__matchAvatar {
+    width: 80px !important;
+    height: 80px !important;
+    max-width: 80px !important;
+    max-height: 80px !important;
+    border-radius: 1000px;
+}
+
 .g__playerAvatar {
     width: 95px;
     height: 95px;
@@ -392,6 +445,30 @@ body,html {
     color: black !important;
 }
 
+.g__indicator {
+    width: 100% !important;
+    height: 10px !important;
+    border-radius: 30px !important;
+    background: #cccccc !important;
+    display: inline-block !important;
+}
+
+.g__indicator.period {
+    background: darkgreen !important;
+}
+
+.g__indicator.pk {
+    background: #ff66ff !important;
+}
+
+.g__indicator.half {
+    background: #6847ED !important;
+}
+
+.g__indicator.halftime {
+    background: #F7B31C !important;
+}
+
 .g__halfIndicator {
     width: 175px !important;
     height: 10px !important;
@@ -420,6 +497,11 @@ body,html {
     display: block !important;
 }
 
+.tp__content {
+    padding: 25px !important;
+    width: 100%;
+}
+
 .mv__matchContent {
     padding: 0px 25px 0px 25px !important;
     flex: 1 1 auto;
@@ -431,30 +513,35 @@ body,html {
 .mv__scoreBox {
     width: 100% !important;
     margin-top: 15px !important;
-    border: 3px solid #d3d3d3 !important;
-    padding: 20px !important;
-    border-radius: 15px !important;
-    background: rgba(211, 211, 211, 0.1) !important;
+    padding: 30px !important;
+    border-radius: 25px !important;
+    /*background: linear-gradient(to right, rgb(35, 35, 255, 1), rgba(255, 72, 68, 1)) !important;*/
 }
 
 .mv__scoreBox.overall {
     padding: 0px !important;
-    padding-bottom: 50px !important;
+}
+
+.mv__scoreBox_inner {
+    background: rgba(230, 230, 230, 0.4); 
+    width: 100%; 
+    padding: 30px; 
+    border-radius: 20px; 
     flex: 0 1 auto !important;
 }
 
-.mv__scoreBox > .title {
+.mv__scoreBox_inner > .title {
     width: 100% !important; 
     text-align: center !important; 
     font-weight: 600 !important; 
-    margin-top: 20px !important;
+    color: black !important;
+    font-family: 'Poppins' !important;
 }
 
 .mv__contentLabel {
     margin-bottom: 20px !important; 
     font-size: 35px !important; 
     font-family: 'DM Sans' !important; 
-    color: black !important;
 }
 
 .mv__contentLabel.events {
@@ -547,7 +634,7 @@ body,html {
 .mv__eventBox {
     flex: 1 1 auto;
     padding: 0px !important; 
-    height: 100%;
+    height: auto !important;
     overflow-y: scroll !important;
     text-align: left !important;
 }
@@ -596,7 +683,8 @@ body,html {
 .mv__timeline.content {
     font-size: 25px !important;
     margin: 8px 10px 25px 20px !important;
-    border: 2px solid #d3d3d3 !important;
+    border: 0 !important;
+    background: rgba(211,211,211, 0.25) !important;
     padding: 25px !important;
     border-radius: 15px !important;
     width: 100% !important;
@@ -643,13 +731,14 @@ body,html {
     margin-top: 0 !important;
     margin-bottom: 25px !important;
     border: 0 !important;
+    background: none !important;
 }
 
 .mv__timeline.content.noEvents {
     text-align: center !important;
-    border: 5px dashed #d3d3d3 !important;
     border-radius: 20px !important;
-    padding: 40px !important
+    padding: 40px !important;
+    background: none;
 }
 
 .mv__timeline > .eventTitle {
@@ -788,9 +877,13 @@ body,html {
     border-radius: 25px !important;
 }
 
-.e__menuOption.red {
-    color: #cc0000 !important;
-    background: rgba(204, 0, 0, 0.15) !important;
+.e__menuOption.active {
+    color: white !important;
+    background: linear-gradient(to right, #AC97FF, #3011AD) !important;
+}
+
+.g__section {
+    transform: translateX(-100%);
 }
 
 .e__section {
@@ -799,7 +892,9 @@ body,html {
     transform: translateX(-100%);
 }
 
-.e__section.noTop {
+.e__section.e__userMenu {
+    transform: translateX(0%);
+    opacity: 0;
     margin-top: 0px !important;
 }
 
@@ -818,9 +913,19 @@ body,html {
     z-index: 999 !important;
 }
 
+.g__section.active {
+    animation: slide-in 0.5s forwards;
+    -webkit-animation: slide-in 0.5s forwards;
+}
+
 .e__section.active {
     animation: slide-in 0.5s forwards;
     -webkit-animation: slide-in 0.5s forwards;
+}
+
+.e__section.e__userMenu.active {
+    animation: fade-in 0.75s forwards !important;
+    -webkit-animation: fade-in 0.75s forwards !important;
 }
 
 .e__subsection {
@@ -837,6 +942,10 @@ body,html {
     margin: 0 !important;
     font-family: "DM Sans" !important;
     font-weight: 800 !important;
+}
+
+.e__label.small {
+    font-size: 35px !important
 }
 
 .e__label.large {
@@ -857,7 +966,6 @@ body,html {
 .e__featuredBox {
     width: 350px !important;
     height: 450px !important;
-    border: 4px solid #d3d3d3 !important;
     border-radius: 20px !important;
     display: inline-block !important;
     padding: 10px !important;
@@ -914,7 +1022,7 @@ body,html {
 }
 
 .e__statusBubble {
-    background: rgba(211, 211, 211, 0.8) !important;
+    background: rgba(211, 211, 211, 0.4) !important;
     padding: 5px !important;
     border-radius: 20px !important;
     font-size: 30px !important;
@@ -931,7 +1039,6 @@ body,html {
 }
 
 .e__announcement .header_text {
-    color: #6847ED !important;
     font-size: 45px !important;
     font-weight: 600 !important;
 }
@@ -947,7 +1054,6 @@ body,html {
 }
 
 .e__announcement .body_text {
-    color: #6847ED !important;
     font-size: 35px !important;
 }
 
@@ -968,11 +1074,27 @@ body,html {
     font-size: 40px !important;
     font-weight: 500 !important;
     letter-spacing: 2px;
+    width: 100% !important;
+}
+
+.e__action.small {
+    padding: 15px !important;
+    font-size: 35px !important;
+}
+
+.e__action.outline {
+    background: white !important;
+    border: 5px solid rgba(104, 71, 237, 0.8) !important;
+    color: #6847ed !important;
 }
 
 .e__action.gray {
     background: rgba(211, 211, 211, 0.5) !important;
     color: black !important; 
+}
+
+.e__action.red {
+    background: red !important;
 }
 
 .e__action.block {
@@ -992,6 +1114,11 @@ body,html {
     font-size: 50px !important; 
     padding: 200px 0px 200px 0px !important; 
     color: #d3d3d3 !important;
+}
+
+.e__noResult.myMatches {
+    padding-top: 100px !important;
+    padding-bottom: 100px !important;
 }
 
 .e__loadMore {
@@ -1034,6 +1161,11 @@ body,html {
     width: 45px !important;
     height: 45px !important;
     border: 2px solid #d3d3d3 !important;
+}
+
+.s__avatar.large {
+    width: 80px !important;
+    height: 80px !important;
 }
 
 .s__item {
@@ -1172,10 +1304,15 @@ input[type=text] {
     padding: 30px !important;
 }
 
+.e__matchHost {
+    background: white !important;
+    font-size: 30px !important;
+    padding: 30px !important;
+}
+
 .e__matchLocation {
     color: black !important;
-    margin-left: 15px !important;
-    font-size: 30px !important;
+    font-size: 32px !important;
 }
 
 .e__dots {
@@ -1322,7 +1459,7 @@ input[type=text] {
     width: 100% !important;
     height: 100% !important;
     padding: 25px 0px 25px 0px !important;
-    border-top: 2px solid #d3d3d3 !important;
+    border-top: 2px solid #d3d3d3;
 }
 
 .m__content.teamCheckIn {
@@ -1374,6 +1511,10 @@ input[type=text] {
 
 @keyframes slide-in {
     100% { transform: translateX(0%); }
+}
+
+@keyframes fade-in {
+    100% { opacity: 1; }
 }
 
 .m__viewCards_button {
@@ -1428,7 +1569,7 @@ input[type=text] {
 .m__playerThumb {
     width: 100% !important;
     padding: 30px !important;
-    border: 2px solid #d3d3d3 !important;
+    background: rgba(211,211,211, 0.25) !important; 
     margin-bottom: 25px !important;
     border-radius: 15px !important;
 }
@@ -1627,7 +1768,7 @@ input[type=text] {
 
 .m__timeopt {
     width: 100% !important;
-    border: 2px solid #d3d3d3 !important;
+    background: rgba(211,211,211, 0.25) !important; 
     padding: 20px !important;
     border-radius: 20px !important;
     text-align: center !important;
@@ -1658,7 +1799,6 @@ input[type="radio"]:checked + .m__timeopt {
 
 .m__timeopt.custom {
     width: 100% !important;
-    border: 2px solid #d3d3d3 !important;
     padding: 20px !important;
     border-radius: 20px !important;
 }
@@ -1690,6 +1830,7 @@ input[type="radio"]:checked + .m__timeopt {
     height: 100% !important;
     z-index: 10 !important;
     text-align: center !important;
+    outline: none !important;
 }
 
 .m__overlayText {
@@ -1810,7 +1951,6 @@ input[type="radio"]:checked + .m__timeopt {
 }
 
 .m__gameAlert {
-    background: rgba(242, 242, 242, 1) !important;
     padding: 30px !important;
     font-size: 30px !important;
 }
@@ -1870,7 +2010,7 @@ input[type="radio"]:checked + .m__timeopt {
     width: 100% !important; 
     border-radius: 25px !important; 
     color: black !important;
-    background: #f2f2f2 !important;
+    background: #d3d3d3 !important;
 }
 
 .m__eventControl.delete {
@@ -1958,4 +2098,8 @@ li:last-child .line {
     padding: 30px !important;
     border-radius: 20px !important;
     font-size: 35px !important;
+}
+
+.v-selection-control__input {
+    font-size: 40px !important;
 }

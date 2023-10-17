@@ -24,9 +24,9 @@
                     <div class="my-auto">
                         <v-img :src="logo" width="420"></v-img>
                     </div>
-                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeTab('account') : login()">
-                        <v-img :src="this.isAuthenticated ? this.user.picture : unknownUser" class="g__userAvatar avatar mr-3"></v-img>
-                        <a href="login" style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('myMatches') : login()">
+                        <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfile" class="g__userAvatar avatar mr-3"></v-img>
+                        <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
                     </div>
                 </div>
             </div>
@@ -38,16 +38,16 @@
         <!-- BEGIN Nav Pills -->
         <div class="d-flex justify-content-between" style="padding: 25px; padding-top: 0px;">
             <div>
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'feed'), 'mt-5':false}" @click="changeTab('feed')" tonal color="#6847ED">Feed</v-chip> 
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'matches'), 'mt-5':false, 'ml-5': true}" @click="changeTab('matches')" tonal color="#6847ED">Matches</v-chip> 
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'leader'), 'mt-5':false, 'ml-5':true}" @click="changeTab('leader')" tonal color="#6847ED">Leaderboards</v-chip>
+                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'matches'), 'mt-5':false}" @click="changeView('matches')" tonal color="#6847ED">Matches</v-chip> 
+                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'leader'), 'mt-5':false, 'ml-5':true}" @click="changeView('leader')" tonal color="#6847ED">Leaderboards</v-chip>
+                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'teams'), 'mt-5':false, 'ml-5':true}" @click="changeView('teams')" tonal color="#6847ED">Teams</v-chip>
             </div>
             <v-icon :icon="(!this.showMenu) ? 'mdi-menu' : 'mdi-close'" style="font-size: 50px" class="my-auto" @click="this.showMenu = !this.showMenu"></v-icon>
         </div>
         <!-- END Nav Pills -->
 
         <!-- BEGIN User Menu -->
-        <div :class="{'e__section':true, 'noTop':true, 'active':(this.showMenu)}" v-if="this.showMenu">
+        <div :class="{'e__section':true, 'e__userMenu':true, 'active':(this.showMenu)}" v-if="this.showMenu">
             <!-- TODO: Possibly add extra pills here if other navigation items are needed -->
             <div class="e__bubble">
                 <div class="d-flex justify-content-between">
@@ -56,12 +56,12 @@
                 </div>
                 <v-row class="mt-3">
                     <v-col cols="6">
-                        <div class="e__menuOption">
+                        <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'account')}" @click="changeView('account')">
                             <v-icon icon="mdi-account-supervisor"></v-icon> My Account
                         </div>
                     </v-col>
                     <v-col cols="6">
-                        <div class="e__menuOption">
+                        <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches'); this.showMenu = false;">
                             <v-icon icon="mdi-soccer"></v-icon> My Matches
                         </div>
                     </v-col>
@@ -69,23 +69,6 @@
             </div>
         </div>
         <!-- END User Menu -->
-
-        <!-- BEGIN Feed Section -->
-        <div :class="{'e__section':true, 'active':(this.viewOption == 'feed')}" v-if="this.viewOption == 'feed'">
-
-            <!-- BEGIN Create Match Announcement -->
-            <div class="e__matchesContainer">
-
-                <h1 class="mt-5" style="font-size: 52px; font-weight: 800;">Share the Excitement</h1>
-                <h2 class="mb-5" style="font-size: 48px;">Host a match and let friends & family <br> tune in to the action <strong style="color: red;"> <div class="spinner-grow text-danger mb-1"></div> live</strong>!</h2>
-
-                <button class="e__action block mt-3" @click="changeTab('myMatches')">Host a Match</button>
-
-            </div>
-            <!-- END Create Match Announcement -->
-
-        </div>
-        <!-- END Feed Section -->
         
         <!-- BEGIN Matches Section -->
         <div :class="{'e__section':true, 'active':(this.viewOption == 'matches')}" v-if="this.viewOption == 'matches'">
@@ -128,31 +111,58 @@
                 </div>
 
                 <p class="body_text mt-2">View league-wide leading players in the new Player Leaderboard section.</p>
-                <button class="action_button mt-3" @click="changeTab('leader')">Show Me</button>
+                <button class="e__action mt-3" @click="changeView('leader')">Show Me</button>
 
             </div>
             <!-- END Announcement Box -->
 
-            <!-- BEGIN Create Match Announcement -->
-            <div class="e__matchesContainer">
+            <!-- BEGIN Recaps -->
+            <div>
+                <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; 17 unseen</span></h1>
+                <div class="e__matchScroll">
 
-                <h1 class="mt-10" style="font-size: 52px; font-weight: 800;">Share the Excitement</h1>
-                <h2 class="mb-5" style="font-size: 48px;">Host a match and let friends & family <br> tune in to the action <strong style="color: red;"> <div class="spinner-grow text-danger mb-1"></div> live</strong>!</h2>
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
 
-                <button class="e__action block mt-3" @click="changeTab('myMatches')">Host a Match</button>
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
 
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
+
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
+
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
+
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
+
+                    <div class="my-auto e__recap mr-5">
+                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
+                    </div>
+
+                </div>
+                <!-- <hr class="my-8" style="background-color: #d3d3d3; height: 3px;"> -->
             </div>
-            <!-- END Create Match Announcement -->
+            <!-- END Recaps -->
 
             <!-- BEGIN Matches List View -->
             <div class="e__matchesContainer">
                 
                 <!-- BEGIN Search -->
-                <p class="s__title mt-10">Search by Team(s)</p>
+                <p class="s__title mt-5">Search by Team(s)</p>
                 <v-combobox
                     class="s__box pa-2"
-                    :items="this.teams"
-                    item-title="teamName" item-value="teamId"
+                    :items="this.teams.results"
+                    item-title="teamName" item-value="teamID"
                     v-model="searchTeams"
                     @update:modelValue="performSearch()"
                     :menu-props="{'maxHeight': 500}"
@@ -161,7 +171,7 @@
                     <template v-slot:chip="{ props, item }">
                         <v-chip class="s__chip mr-3 mb-3" v-bind="props" tonal>
                             <v-avatar class="s__avatar mr-4" left>
-                                <v-img :src="item.raw.clubImg"></v-img>
+                                <v-img :src="item.raw.clubImage"></v-img>
                             </v-avatar>
                             {{ item.raw.teamName }}
                         </v-chip>
@@ -170,14 +180,14 @@
                     <template v-slot:item="{ props, item }">
                         <div class="s__item d-flex" v-bind="props">
                             <v-avatar class="s__item_avatar mr-4" left>
-                                <v-img :src="item.raw.clubImg"></v-img>
+                                <v-img :src="item.raw.clubImage"></v-img>
                             </v-avatar>
                             <h2 class="my-auto">{{ item.raw.teamName }}</h2>
                         </div>
                     </template>
 
                 </v-combobox>
-                <div class="s__footer mt-3">Filter by maximum 2 teams.</div>
+                <div class="s__footer mt-3">Filter by a maximum of 2 teams.</div>
                 <!-- END Search -->
 
                 <!-- BEGIN View Tabs -->
@@ -196,7 +206,18 @@
                 <!-- END View Tabs -->
 
                 <!-- BEGIN List -->
-                <div class="e__matchList" v-for="day in this.displayMatches.results">
+                <div class="e__matchList" v-for="day, index in this.displayMatches.results">
+
+                    <!-- BEGIN Create Match Announcement -->
+                    <div class="e__matchesContainer" v-if="index % 2 == 0 && index > 0">
+
+                        <h1 class="mt-15" style="font-size: 52px; font-weight: 800;">Share the Excitement</h1>
+                        <h2 class="mb-5" style="font-size: 48px;">Host a match and let friends & family <br> tune in to the action <strong style="color: red;"> <div class="spinner-grow text-danger mb-1"></div> live</strong>!</h2>
+
+                        <button class="e__action block mt-3 mb-15" @click="changeView('myMatches')">Host a Match <v-progress-circular class="ml-3 mb-2" indeterminate v-if="this.loadingUserMatches"></v-progress-circular> </button> 
+
+                    </div>
+                    <!-- END Create Match Announcement -->
 
                     <!-- BEGIN Date -->
                     <div class="e__matchDate_container">
@@ -205,7 +226,7 @@
                     <!-- END Date -->
 
                     <!-- BEGIN Matches -->
-                    <div v-for="match in day.matches">
+                    <div v-for="match, index in day.matches">
 
                         <div class="e__match" @click="openMatch(match.matchID)">
                             <div class="d-flex justify-content-between">
@@ -222,15 +243,50 @@
                                 </div>
                                 <span class="e__score" v-if="match.state >= 3 && match.startTime < new Date()"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore < match.teams.team2.overallScore"></v-icon>{{ match.teams.team2.score }} <v-chip class="mv__pkScore red mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team2.penaltyKickScore }}</v-chip></span>
                             </div>
-                            <div class="e__statusBubble mt-5" v-if="match.state >= 3">
-                                {{ getMatchStatus(match, 'list') }}
+                            <div class="mt-5">
+                                <v-row>
+                                    <v-col cols="1">
+                                        <div :class="{'g__indicator':true, 'period':(getMatchStatus(match, 'list') == 'Waiting to Start')}"></div>
+                                    </v-col>
+                                    <v-col cols="4">
+                                        <div :class="{'g__indicator':true, 'half':(getMatchStatus(match, 'list') == 'In First Half')}"></div>
+                                    </v-col>
+                                    <v-col cols="1">
+                                        <div :class="{'g__indicator':true, 'halftime':(getMatchStatus(match, 'list') == 'In Halftime')}"></div>
+                                    </v-col>
+                                    <v-col cols="4">
+                                        <div :class="{'g__indicator':true, 'half':(getMatchStatus(match, 'list') == 'In Second Half')}"></div>
+                                    </v-col>
+                                    <v-col cols="1">
+                                        <div :class="{'g__indicator':true, 'pk':(getMatchStatus(match, 'list') == 'In Penalty Kicks')}"></div>
+                                    </v-col>
+                                    <v-col cols="1">
+                                        <div :class="{'g__indicator':true, 'period':(getMatchStatus(match, 'list') == 'Game Finished')}"></div>
+                                    </v-col>
+                                </v-row>
+                                <div class="d-flex justify-content-between mt-3">
+                                    <div class="my-auto">
+                                        <p class="e__matchLocation" style="margin: 0;"><strong>{{ match.venueName }}</strong></p>
+                                        <p class="e__matchLocation" style="margin: 0;">{{ match.venueNumber }} &bull; {{ getMatchTime(match) }}</p>
+                                    </div>
+                                    <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto">{{ getMatchStatus(match, 'list') }}</p>
+                                </div>
                             </div>
+                            
                         </div>
 
                         <div class="e__matchInfo d-flex justify-content-between">
-                            <div class="d-flex">
-                                <v-chip class="e__matchTime my-auto">{{ getMatchTime(match) }}</v-chip>
-                                <span class="e__matchLocation my-auto">{{ match.location }}</span>
+                            <div>
+                                <div class="d-flex justify-content-start">
+                                    <v-img :src="match.owner.userImage" class="g__matchAvatar my-auto"></v-img>
+                                    <div class="ml-5 my-auto">
+                                        <p class="m-0" style="font-size: 35px; font-weight: 600;">{{ match.owner.firstName}} {{ match.owner.lastName }}</p>
+                                        <div class="d-flex justify-content-start">
+                                            <v-icon icon="mdi-octagram" color="#6847ed" style="font-size: 40px" class="my-auto mr-2"></v-icon>
+                                            <div class="my-auto" style="font-size: 30px; "><p style="margin: 0 !important; font-weight: 600; display: inline-block">5.0</p> <a href="#" class="ml-2">What's this?</a></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <v-menu>
                                 <template v-slot:activator="{ props }">
@@ -245,6 +301,8 @@
                                 </div>
                             </v-menu>
                         </div>
+
+                        <hr style="border: 2px solid #b3b3b3; margin-top: 25px;" v-if="day.matches.length > 1 && index != day.matches.length - 1">
 
                     </div>
                     <!-- END Matches -->
@@ -267,9 +325,10 @@
 
                     <!-- BEGIN No Results -->
                     <div class="e__centered e__noResult" v-if="Object.keys(this.displayMatches).length > 0 && this.displayMatches.results.length == 0">
-                        <v-icon icon="mdi-alert-circle-outline" style="font-size: 100px;" class="mb-5"></v-icon>
-                        <br>
-                        No results found
+                        <v-icon icon="mdi-creation" style="font-size: 100px" color="gray" class="mb-8"></v-icon> <br>
+                        <div style="width: 600px">
+                            No upcoming matches available to display.
+                        </div>
                     </div>
                     <!-- END No Results -->
 
@@ -361,9 +420,10 @@
 
                 <!-- BEGIN No Results -->
                 <div class="e__centered e__noResult" v-if="Object.keys(this.playerLeaderboard).length > 0 && this.playerLeaderboard.results.length == 0">
-                    <v-icon icon="mdi-alert-circle-outline" style="font-size: 100px;" class="mb-5"></v-icon>
-                    <br>
-                    No results found
+                    <v-icon icon="mdi-creation" style="font-size: 100px" color="gray" class="mb-8"></v-icon> <br>
+                    <div style="width: 600px">
+                        No leaderboard results found.
+                    </div>
                 </div>
                 <!-- END No Results -->
 
@@ -380,10 +440,16 @@
         <!-- BEGIN My Matches Section -->
         <div :class="{'e__section':true, 'active':(this.viewOption == 'myMatches')}" v-if="this.viewOption == 'myMatches'">
 
+            <h1 class="mb-8" style="font-size: 65px !important; font-weight: 800 !important;">My Matches</h1>
+
+            <!-- TODO: Add banner to notify user they haven't created a match yet and give them the option to create one with a tutorial. -->
+
             <div class="e__bubble">
-                <h1 class="e__label mb-5">My Recent Matches</h1>
-                <div class="e__matchScroll" style="overflow-x: hidden !important;">
-                    <div class="e__featuredBox mr-5" @click="createMatch()">
+                <h1 class="e__label mb-5">Latest Upcoming Matches</h1>
+
+                <!-- BEGIN No Matches Display -->
+                <div class="e__matchScroll" style="overflow-x: hidden !important;" v-if="this.upcomingUserMatches.total == null">
+                    <div class="e__featuredBox skeleton mr-5" @click="openCreateMatch()">
                         <div style="width: 100%; height: 100%;" class="d-flex">
                             <div class="my-auto mx-auto" style="text-align: center;">
                                 <v-icon icon="mdi-plus-circle-outline" class="mb-4" style="font-size: 90px !important; color: #b7b7b7;"></v-icon>
@@ -398,6 +464,42 @@
                         
                     </div>
                 </div>
+                <!-- END No Matches Display -->
+
+                <!-- BEGIN Recent Matches -->
+                <div class="e__matchScroll" style="overflow-x: scroll !important;" v-if="this.upcomingUserMatches.total > 0">
+                    <div class="e__featuredBox mr-5" v-for="match in this.upcomingUserMatches.results[0].matches">
+                        <div class=flex>
+                            <div class="container">
+                                <p class="f__live" v-if="match.state == 3 && match.period < 4 && Date.now() > match.startTime">LIVE</p>
+                                <p class="f__spacer" v-if="match.state != 3">.</p>
+
+                                <h5 class="f__date">{{ momentUnix(match.startTime).format("MMMM Do") }}</h5>
+                                <h1 class="f__time">{{ getMatchTime(match) }}</h1>
+
+                                <img class="g__clubAvatar inline blue" :src="match.teams.team1.clubImage">
+                                <img class="vs_icon" :src="vsIcon">
+                                <img class="g__clubAvatar inline red" :src="match.teams.team2.clubImage">
+
+                                <div class="e__statusBubble mt-8">
+                                    {{ getMatchStatus(match, 'featured') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="e__featuredBox skeleton mr-5" @click="openCreateMatch()">
+                        <div style="width: 100%; height: 100%;" class="d-flex">
+                            <div class="my-auto mx-auto" style="text-align: center;">
+                                <v-icon icon="mdi-plus-circle-outline" class="mb-4" style="font-size: 90px !important; color: #b7b7b7;"></v-icon>
+                                <h3 style="font-size: 40px !important; font-weight: 500; color: #b7b7b7;">Create New <br>Match</h3>
+                            </div>
+                        </div> 
+                    </div>
+                </div>
+                <!-- END Recent Matches -->
+
+                <button class="e__action block mt-5" @click="openCreateMatch()">Create New Match</button>
+
             </div>
 
             <div class="e__bubble mt-8">
@@ -428,93 +530,283 @@
                 <p style="font-size: 30px;" class="mt-5"> <v-icon icon="mdi-check-circle-outline" color="green"></v-icon> <strong>Good standing.</strong> Approved for future hosting.</p>
             </div>
 
-            <h1 class="e__label mt-8">Past Matches</h1>
+            <v-row class="mt-5 mb-8">
+                <v-col cols="6" class="g__nomp">
+                    <div :class="{'e__matchTab':true, 'active':(this.matchesTab == 'upcoming')}" @click="changeTabs(3)">
+                        Upcoming Matches
+                    </div>
+                </v-col>
+                <v-col cols="6" class="g__nomp">
+                    <div :class="{'e__matchTab':true, 'active':(this.matchesTab == 'completed')}" @click="changeTabs(4)">
+                        Completed Matches
+                    </div>
+                </v-col>
+            </v-row>
 
-            <center>
-                <div style="color: #b3b3b3; font-size: 40px; padding: 40px">
+            <!-- BEGIN List -->
+            <div class="e__matchList" v-for="day in this.displayUserMatches.results">
+
+                <!-- BEGIN Date -->
+                <div class="e__matchDate_container">
+                    <h1 class="e__matchDate">{{ day.date }}</h1>
+                </div>
+                <!-- END Date -->
+
+                <!-- BEGIN Matches -->
+                <div v-for="match in day.matches">
+
+                    <div class="e__match" @click="openMatch(match.matchID)">
+                        <div class="d-flex justify-content-between">
+                            <div class="team1 my-auto">
+                                <p class="teamName">{{ match.teams.team1.teamName }}</p>
+                                <p class="coachName">{{ match.teams.team1.coachLastName }}</p>
+                            </div>
+                            <span class="e__score" v-if="match.state >= 3 && match.startTime < new Date()"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore > match.teams.team2.overallScore"></v-icon>{{ match.teams.team1.score }} <v-chip class="mv__pkScore blue mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team1.penaltyKickScore }}</v-chip></span>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <div class="team2 my-auto">
+                                <p class="teamName">{{ match.teams.team2.teamName }}</p>
+                                <p class="coachName">{{ match.teams.team2.coachLastName }}</p>
+                            </div>
+                            <span class="e__score" v-if="match.state >= 3 && match.startTime < new Date()"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore < match.teams.team2.overallScore"></v-icon>{{ match.teams.team2.score }} <v-chip class="mv__pkScore red mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team2.penaltyKickScore }}</v-chip></span>
+                        </div>
+                        <div class="mt-5">
+                            <v-row>
+                                <v-col cols="1">
+                                    <div :class="{'g__indicator':true, 'period':(getMatchStatus(match, 'list') == 'Waiting to Start')}"></div>
+                                </v-col>
+                                <v-col cols="4">
+                                    <div :class="{'g__indicator':true, 'half':(getMatchStatus(match, 'list') == 'In First Half')}"></div>
+                                </v-col>
+                                <v-col cols="1">
+                                    <div :class="{'g__indicator':true, 'halftime':(getMatchStatus(match, 'list') == 'In Halftime')}"></div>
+                                </v-col>
+                                <v-col cols="4">
+                                    <div :class="{'g__indicator':true, 'half':(getMatchStatus(match, 'list') == 'In Second Half')}"></div>
+                                </v-col>
+                                <v-col cols="1">
+                                    <div :class="{'g__indicator':true, 'pk':(getMatchStatus(match, 'list') == 'In Penalty Kicks')}"></div>
+                                </v-col>
+                                <v-col cols="1">
+                                    <div :class="{'g__indicator':true, 'period':(getMatchStatus(match, 'list') == 'Game Finished')}"></div>
+                                </v-col>
+                            </v-row>
+                            <div class="d-flex justify-content-between mt-3">
+                                <div class="my-auto">
+                                    <p class="e__matchLocation" style="margin: 0;"><strong>{{ match.venueName }}</strong></p>
+                                    <p class="e__matchLocation" style="margin: 0;">{{ match.venueNumber }} &bull; {{ getMatchTime(match) }}</p>
+                                </div>
+                                <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto">{{ getMatchStatus(match, 'list') }}</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                    <div class="e__matchInfo d-flex justify-content-between">
+                        <div v-if="!(match.startTime >= this.moment().startOf('day').utc().valueOf() && match.startTime <= this.moment().endOf('day').utc().valueOf())">
+                            <button class="e__action small gray" style="width: 400px !important" v-if="this.matchesTab == 'upcoming'" @click="openEditMatch(match)">Edit Info</button>
+                            <button class="e__action small red ml-3" style="width: 100px !important" @click="deleteMatch(match.matchID, this.viewOption, this.matchesTab)"><v-icon icon="mdi-delete" class="ml-2"></v-icon></button>
+                        </div>
+                        <div v-if="(match.startTime >= this.moment().startOf('day').utc().valueOf() && match.startTime <= this.moment().endOf('day').utc().valueOf())">
+                            <button class="e__action small" style="width: 510px !important;" v-if="this.matchesTab == 'upcoming'">Start Match <v-icon icon="mdi-arrow-right" class="ml-3"></v-icon></button>
+                        </div>
+                        <v-menu>
+                            <template v-slot:activator="{ props }">
+                                <v-icon class="e__dots my-auto" icon="mdi-dots-vertical" v-bind="props"></v-icon>
+                            </template>
+                            <div class="e__matchMenu">
+                                <div class="d-flex justify-content-between" @click="copyLink(match.matchID)">
+                                    <span>Copy Shareable Link</span>
+                                    <v-icon icon="mdi-link-variant" class="mr-2" color="#AC97FF"></v-icon>
+                                </div>
+                                <small class="e__menuFooter">Match ID: {{ match.matchID }}</small>
+                            </div>
+                        </v-menu>
+                    </div>
+
+                    <hr style="border: 2px solid #b3b3b3; margin-top: 25px;" v-if="day.matches.length > 1 && index != day.matches.length - 1">
+
+                </div>
+                <!-- END Matches -->
+
+            </div>
+            <!-- END List -->
+
+            <!-- BEGIN Indicators -->
+            <div class="e__center">
+                    
+                <!-- BEGIN List Loading -->
+                <v-progress-circular
+                    size=75
+                    color="primary"
+                    class="e__centered mt-5"
+                    indeterminate
+                    v-if="Object.keys(this.displayUserMatches).length == 0"
+                ></v-progress-circular>
+                <!-- END List Loading -->
+
+                <!-- BEGIN No Results -->
+                <div class="e__centered e__noResult myMatches" v-if="Object.keys(this.displayUserMatches).length > 0 && this.displayUserMatches.results.length == 0">
                     <v-icon icon="mdi-creation" style="font-size: 100px" color="gray" class="mb-8"></v-icon> <br>
                     <div style="width: 600px">
-                        You haven't created any matches yet. Completed matches you've created will show up here.
+                        No results found. {{ (this.matchesTab == 'upcoming') ? 'Upcoming' : 'Completed' }} matches you've created will show up here.
                     </div>
                 </div>
-            </center>
+                <!-- END No Results -->
+
+                <!-- BEGIN Load More -->
+                <button class="e__centered e__loadMore mt-15" v-if="this.displayUserMatches.hasMore" @click="loadMore(0, this.sortOption)">Load More</button>
+                <!-- END Load More -->
+
+            </div>
+            <!-- END Indicators -->
 
         </div>
         <!-- END My Matches Section -->
 
-        <!-- BEGIN Create Match Section -->
-        <div :class="{'e__section':true, 'active':(this.viewOption == 'createMatch')}" v-if="this.viewOption == 'createMatch'">
+        <!-- BEGIN Match Wizard -->
+        <div :class="{'e__section':true, 'active':(this.viewOption == 'matchWizard')}" v-if="this.viewOption == 'matchWizard'">
             
-            <h1 class="e__label mb-3" style="font-size: 55px !important;">Create a New Match</h1>
-            <div style="margin: 0; font-size: 35px;" class="d-flex mb-5"> <v-chip style="font-size: 35px; padding: 25px" color="primary">Step {{ this.createMatchState + 1 }}</v-chip> <p class="my-auto ml-4">{{ (this.createMatchState == 0) ? 'Enter location details' : 'Enter team details'}}</p> </div>
-            <v-progress-linear :model-value="33.33 * (this.createMatchState+1)" color="primary" style="height: 20px; border-radius: 20px;"></v-progress-linear>
-            
-            <div :class="{'e__subsection':true, 'active':(this.createMatchState == 0)}" v-if="this.createMatchState == 0">
+            <!-- BEGIN Progress Indicators -->
+            <h1 class="e__label mb-5" style="font-size: 65px !important;">{{ (this.matchWizard.mode == 'create') ? "Create a New Match" : "Edit Match" }}</h1>
+            <div style="margin: 0; font-size: 35px;" class="d-flex mb-8" v-if="this.matchWizard.state != 3"> <v-chip style="font-size: 35px; padding: 25px" color="primary">Step {{ this.matchWizard.state + 1 }}</v-chip> <p class="my-auto ml-4">{{ (this.matchWizard.state == 0) ? 'Enter location details' : 'Enter team details'}}</p> </div>
+            <v-progress-linear style="height: 20px; border-radius: 20px;" class="mt-5" :model-value="33.33 * (this.matchWizard.state+1)" color="primary" v-if="this.matchWizard.state != 3"></v-progress-linear>
+            <!-- END Progress Indicators -->
+
+            <!-- BEGIN Location Info -->
+            <div :class="{'e__subsection':true, 'active':(this.matchWizard.state == 0)}" v-if="this.matchWizard.state == 0">
                 <div class="e__bubble mt-8">
                     <h1 class="e__label large">Venue</h1>
                     <p class="e__subLabel m-0">Where is your match located?</p>
-                    <input class="mt-5 mb-3" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Street Address" />
-                    <a style="font-size: 35px">Use my Current Location</a>
-                    <v-radio-group class="mt-6">
-                        <v-radio style="font-size: 35px" value="1" class="mb-3">
-                            <template v-slot:label>
-                                <p class="ml-3 my-auto" style="font-size: 35px; font-family: 'DM Sans'; color: black; font-weight: 700;">Outdoor Venue</p>
-                            </template>
-                        </v-radio>
-                        <v-radio style="font-size: 35px" value="2">
-                            <template v-slot:label>
-                                <p class="ml-3 my-auto" style="font-size: 35px; font-family: 'DM Sans'; color: black; font-weight: 700;">Indoor Venue</p>
-                            </template>
-                        </v-radio>
-                    </v-radio-group>
+                    <input v-model="this.matchWizard.venueName" class="mt-5 mb-3" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Venue Name" />
+                    <input v-model="this.matchWizard.venueAddress" class="mt-5 mb-3" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Street Address" />
+                    <a style="font-size: 35px" href="#">Use my current location</a>
                 </div>
 
                 <div class="e__bubble mt-5">
                     <h1 class="e__label large">Field Name / Number</h1>
                     <p class="e__subLabel m-0">At which field is your game happening?</p>
-                    <input class="mt-5" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Name / Number" />
+                    <input v-model="this.matchWizard.venueNumber" class="mt-5" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Field Name / Number" />
                 </div>
             </div>
+            <!-- END Location Info -->
 
-            <div :class="{'e__subsection':true, 'active':(this.createMatchState == 1)}" v-if="this.createMatchState == 1">
+            <!-- BEGIN Team Info -->
+            <div :class="{'e__subsection':true, 'active':(this.matchWizard.state == 1)}" v-if="this.matchWizard.state == 1">
                 <div class="e__bubble mt-8">
                     <h1 class="e__label large">Team One</h1>
-                    <p class="e__subLabel m-0">Select or create the first team playing.</p>
-                    <input class="mt-5 mb-3" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Search playmaker&reg; team catalog" />
-                    <a style="font-size: 35px">Use my Default Team</a>
+                    <p class="e__subLabel m-0 mb-5">Select or create the first team playing.</p>
+                    <v-combobox
+                        v-model="this.matchWizard.team1"
+                        class="my-2"
+                        style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important; color: black !important; border: 5px solid blue;"
+                        :items="this.teams.results"
+                        item-title="teamName" item-value="teamID"
+                        placeholder="Search team catalog" 
+                        :menu-props="{'maxHeight': 500}"
+                        chips>
+
+                        <template v-slot:chip="{ props, item }">
+                            <div class="d-flex mr-3 mb-3" v-bind="props" tonal>
+                                <v-avatar class="s__avatar large mr-4" left>
+                                    <v-img :src="item.raw.clubImage"></v-img>
+                                </v-avatar>
+                                <h1 class="my-auto">{{ item.raw.teamName }}</h1>
+                            </div>
+                        </template>
+
+                        <template v-slot:item="{ props, item }">
+                            <div class="s__item d-flex" v-bind="props">
+                                <v-avatar class="s__item_avatar mr-4" left>
+                                    <v-img :src="item.raw.clubImage"></v-img>
+                                </v-avatar>
+                                <h2 class="my-auto">{{ item.raw.teamName }}</h2>
+                            </div>
+                        </template>
+
+                    </v-combobox>
+                    <p style="margin: 0; font-size: 35px" class="mt-5">Don't see your team? <a href="#">Let us know <v-icon icon="mdi-chevron-right"></v-icon></a></p>
                 </div>
                 <div class="mt-8" style="font-size: 50px; font-weight: 900; color: gray;"><center>vs</center></div>
                 <div class="e__bubble mt-8">
                     <h1 class="e__label large">Team Two</h1>
-                    <p class="e__subLabel m-0">Select or create the second team playing.</p>
-                    <input class="mt-5 mb-3" type="text" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important;" placeholder="Search playmaker&reg; team catalog" />
-                    <a style="font-size: 35px">Use my Default Team</a>
+                    <p class="e__subLabel m-0 mb-5">Select or create the second team playing.</p>
+                    <v-combobox
+                        v-model="this.matchWizard.team2"
+                        class="my-2"
+                        style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 40px !important; color: black !important; border: 5px solid red;"
+                        :items="this.teams.results"
+                        item-title="teamName" item-value="teamID"
+                        placeholder="Search team catalog" 
+                        :menu-props="{'maxHeight': 500}"
+                        chips>
+
+                        <template v-slot:chip="{ props, item }">
+                            <div class="d-flex mr-3 mb-3" v-bind="props" tonal>
+                                <v-avatar class="s__avatar large mr-4" left>
+                                    <v-img :src="item.raw.clubImage"></v-img>
+                                </v-avatar>
+                                <h1 class="my-auto">{{ item.raw.teamName }}</h1>
+                            </div>
+                        </template>
+
+                        <template v-slot:item="{ props, item }">
+                            <div class="s__item d-flex" v-bind="props">
+                                <v-avatar class="s__item_avatar mr-4" left>
+                                    <v-img :src="item.raw.clubImage"></v-img>
+                                </v-avatar>
+                                <h2 class="my-auto">{{ item.raw.teamName }}</h2>
+                            </div>
+                        </template>
+
+                    </v-combobox>
+                    <p style="margin: 0; font-size: 35px" class="mt-5">Don't see your team? <a href="#">Let us know <v-icon icon="mdi-chevron-right"></v-icon></a></p>
                 </div>
             </div>
+            <!-- END Team Info -->
 
-            <div :class="{'e__subsection':true, 'active':(this.createMatchState == 2)}" v-if="this.createMatchState == 2">
+            <!-- BEGIN Date/Time Info -->
+            <div :class="{'e__subsection':true, 'active':(this.matchWizard.state == 2)}" v-if="this.matchWizard.state == 2">
                 <div class="e__bubble mt-8">
                     <h1 class="e__label large">Event Time</h1>
                     <p class="e__subLabel m-0">When is your match occuring?</p>
                     <v-row class="mt-5 mb-3">
                         <v-col cols="6">
                             <p style="font-size: 30px"><strong>Select Date</strong></p>
-                            <input type="date" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 30px" />
+                            <input type="date" v-model="this.matchWizard.startDate" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 30px" />
                         </v-col>
                         <v-col cols="6">
                             <p style="font-size: 30px"><strong>Select Time</strong></p>
-                            <input type="time" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 30px" />
+                            <input type="time" v-model="this.matchWizard.startTime" style="width: 100%; padding: 20px; background: white; border-radius: 20px; font-size: 30px" />
                         </v-col>
                     </v-row>
-                    <a style="font-size: 35px">It's happening right now</a>
+                    <a style="font-size: 35px" href="#">It's happening right now</a>
                 </div>
             </div>
+            <!-- END Date/Time Info -->
 
-            <button class="e__action gray mt-8 px-15 mr-5" @click="stepCreateMatch(this.createMatchState, false)" v-if="this.createMatchState > 0">Go Back</button>
-            <button class="e__action mt-8 px-15" @click="stepCreateMatch(this.createMatchState, true)">{{ (this.createMatchState == 2) ? 'Create Match' : 'Continue' }}</button>
+            <!-- BEGIN Confirmation Screen -->
+            <div :class="{'e__subsection':true, 'active':(this.matchWizard.state == 3)}" v-if="this.matchWizard.state == 3">
+                <center>
+                    <v-icon color="green" style="font-size: 120px; margin-top: 125px;" icon="mdi-check-circle-outline"></v-icon>
+                    <h1 class="mt-5" style="font-size: 75px; color: #4CAF50">Match Created</h1>
+                    
+                    <p class="my-10" style="font-size: 45px; max-width: 700px">Your match featuring <strong>{{ this.matchWizard.team1.name }}</strong> against <strong>{{ this.matchWizard.team2.name }}</strong> is scheduled for <strong>{{ this.moment(`${this.matchWizard.startDate} ${this.matchWizard.startTime}`).format("MMMM Do, YYYY") }}</strong> at <strong>{{ this.moment(`${this.matchWizard.startDate} ${this.matchWizard.startTime}`).format("HH:mm A") }}</strong> </p>
+                    <p style="font-size: 45px; color: #d7d7d7; margin-bottom: 100px;">Match ID {{ this.matchWizard.createdMatch.matchID }}</p>
+
+                    <button class="e__action gray mt-6 px-15 mr-5" @click="copyLink(this.matchWizard.createdMatch.links.viewer)">Copy Public Viewer Link</button>
+                    <button class="e__action gray mt-6 px-15 mr-5" @click="copyLink(this.matchWizard.createdMatch.links.scorekeeper)">Copy Private Scorekeeper Link</button>
+                </center> 
+            </div>
+            <!-- END Confirmation Screen -->
+
+            <!-- BEGIN Nav Buttons -->
+            <button class="e__action mt-8 px-15" @click="(this.matchWizard.state == 2) ? submitWizard() : (this.matchWizard.state == 3) ? changeTabs(3, true) : this.matchWizard.state += 1">{{ (this.matchWizard.state == 2) ? (this.matchWizard.mode == 'create') ? 'Create Match' : 'Update Match' : (this.matchWizard.state == 3) ? 'Back to My Matches' : 'Continue' }} <v-progress-circular class="ml-3 mb-2" indeterminate v-if="this.matchWizard.loading"></v-progress-circular> </button>
+            <button class="e__action gray mt-6 px-15 mr-5" @click="(this.matchWizard.state == 0) ? changeView('myMatches') : this.matchWizard.state -= 1" v-if="this.matchWizard.state != 3">{{ (this.matchWizard.state == 0) ? 'Cancel' : 'Go Back' }}</button>
+            <!-- END Nav Buttons -->
 
         </div>
-        <!-- END Create Match Section -->
+        <!-- END Match Wizard -->  
 
         <!-- BEGIN Footer -->
         <div class="e__center">
@@ -539,7 +831,7 @@ import '../../assets/match.css';
 import logo from '../../assets/images/playmaker.svg';
 import logoGray from '../../assets/images/playmaker-gray.svg';
 import vsIcon from '../../assets/images/vs.svg';
-import unknownUser from '../../assets/images/user.jpg';
+import unknownProfile from '../../assets/images/user.jpg';
 import { useAuth0 } from '@auth0/auth0-vue';
 
 export default {
@@ -556,50 +848,49 @@ export default {
             teams: [],
             upcoming: {},
             completed: {},
+            displayUserMatches: [],
+            upcomingUserMatches: {},
+            completedUserMatches: {},
             playerLeaderboard: {},
             sortOption: "upcoming",
+            matchesTab: "upcoming",
             playerLeaderOption: "Goals",
-            createMatchState: 0,
+            matchWizard: {
+                state: 0,
+                loading: false,
+                mode: "create",
+                editMatchId: null,
+                createdMatch: {},
+                venueName: null,
+                venueAddress: null,
+                venueNumber: null,
+                team1: null,
+                team2: null,
+                startDate: null,
+                startTime: null
+            },
+            loadingUserMatches: false,
+            userMatches: {},
             logo,
             logoGray,
             vsIcon,
-            unknownUser,
+            unknownProfile,
+            user,
+            isAuthenticated,
+            isLoading,
             login: () => {
                 loginWithRedirect();
             },
             logout: () => {
-                logout({
-                    logoutParams: {
-                        returnTo: window.location.origin,
-                    }
-                });
-            },
-            user,
-            isAuthenticated,
-            isLoading
+                logout({ returnTo: window.location.origin });
+            }
         }
     },
     async mounted() {
         this.teams = await this.$store.dispatch('team/getAllTeams');
-        this.upcoming = await this.$store.dispatch('match/getMatches', {
-            "dateOffset": -(new Date().getTimezoneOffset()),
-            "offset": 0,
-            "type": "upcoming"
-        });
-        if(this.upcoming.results.length == 0) {
-            this.completed = await this.$store.dispatch('match/getMatches', {
-                "dateOffset": -(new Date().getTimezoneOffset()),
-                "offset": 0,
-                "type": "completed"
-            });
-            this.displayMatches = this.completed;
-            this.sortOption = "completed";
-        } else {
-            this.displayMatches = this.upcoming;
-        }
-        if(this.$route.query.t != undefined) {
-            await this.changeTab(this.$route.query.t);
-        }
+        await this.loadMatches();
+        if(this.$route.query.t != undefined)
+            await this.changeView(this.$route.query.t);
         this.loading = this.isLoading;
     },
     watch: {
@@ -613,64 +904,112 @@ export default {
         }
     },
     methods: {
-        momentUnix: function (time) {
-            return moment.unix((time)/1000);
-        },
-        async changeTabs(state) {
-            this.displayMatches = [];
-            this.sortOption = (state == 0) ? "upcoming" : "completed";
-            this.teams = (this.teams.length > 0) ? this.teams : await this.$store.dispatch('team/getAllTeams');
-            this.upcoming = (Object.keys(this.upcoming).length > 0) ? this.upcoming : await this.$store.dispatch('match/getMatches', {
-                "dateOffset": -(new Date().getTimezoneOffset()),
-                "offset": 0,
-                "type": "upcoming"
-            });
-            this.completed = (Object.keys(this.completed).length > 0) ? this.completed : await this.$store.dispatch('match/getMatches', {
-                "dateOffset": -(new Date().getTimezoneOffset()),
-                "offset": 0,
-                "type": "completed"
-            });
-            if(this.searchTeams.length > 0) { this.performSearch(); } else { this.displayMatches = (state === 0) ? this.upcoming : this.completed; }
+        async changeTabs(state, refresh=false) {
+            if(state == 0 || state == 1) {
+                this.viewOption = 'matches';
+                this.displayMatches = [];
+                this.sortOption = (state == 0) ? "upcoming" : "completed";
+                this.teams = (Object.keys(this.teams).length > 0) ? this.teams : await this.$store.dispatch('team/getAllTeams');
+                this.upcoming = (Object.keys(this.upcoming).length > 0) ? this.upcoming : await this.$store.dispatch('match/listMatches', {
+                    offset: 0,
+                    type: "upcoming"
+                });
+                this.completed = (Object.keys(this.completed).length > 0) ? this.completed : await this.$store.dispatch('match/listMatches', {
+                    offset: 0,
+                    type: "completed"
+                });
+                if(this.searchTeams.length > 0) { this.performSearch(); } else { this.displayMatches = (state === 0) ? this.upcoming : this.completed; }
+            } else if(state == 3 || state == 4) {
+                this.viewOption = 'myMatches';
+                this.displayUserMatches = [];
+                this.matchesTab = (state == 3) ? "upcoming" : "completed";
+                if(refresh) {
+                    this.upcomingUserMatches = {};
+                    this.completedUserMatches = {};
+                }
+                this.upcomingUserMatches = (Object.keys(this.upcomingUserMatches).length > 0) ? this.upcomingUserMatches : await this.$store.dispatch('match/getUserMatches', {
+                    offset: 0,
+                    type: "upcoming",
+                    accessToken: await this.$auth0.getAccessTokenSilently()
+                });
+                this.completedUserMatches = (Object.keys(this.completedUserMatches).length > 0) ? this.completedUserMatches : await this.$store.dispatch('match/getUserMatches', {
+                    offset: 0,
+                    type: "completed",
+                    accessToken: await this.$auth0.getAccessTokenSilently()
+                });
+                this.displayUserMatches = (state === 3) ? this.upcomingUserMatches : this.completedUserMatches;
+            }
         },
         async performSearch() {
             this.teamArray = this.searchTeams.map(item => item.teamId);
             if(this.searchTeams.length > 0) {
                 this.displayMatches = [];
-                this.displayMatches = await this.$store.dispatch('match/getMatches', {
-                        "dateOffset": -(new Date().getTimezoneOffset()),
-                        "offset": 0,
-                        "type": this.sortOption,
-                        "searchTeams": this.teamArray
+                this.displayMatches = await this.$store.dispatch('match/listMatches', {
+                        offset: 0,
+                        type: this.sortOption,
+                        searchTeams: this.teamArray
                 });
             } else {
                 this.displayMatches = (this.sortOption == "upcoming") ? this.upcoming : this.completed;
             }
         },
-        async changeTab(state) {
+        async changeView(state) {
+            var redirect = true;
+            if(state == 'matches') 
+                await this.loadMatches();
             if(state == 'leader' && Object.keys(this.playerLeaderboard).length === 0) 
                 await this.updateLeaderboard();
-            if(state == 'myMatches' && !this.isAuthenticated)
-                this.login();
-            else
+            if(state == 'myMatches') {
+                if(!this.isAuthenticated) {
+                    redirect = false;
+                    this.login();
+                } else {
+                    this.loadingUserMatches = true;
+                    this.upcomingUserMatches = (Object.keys(this.upcomingUserMatches).length > 0) ? this.upcomingUserMatches : await this.$store.dispatch('match/getUserMatches', {
+                        offset: 0,
+                        type: 'upcoming',
+                        accessToken: await this.$auth0.getAccessTokenSilently()
+                    });
+                    this.displayUserMatches = this.upcomingUserMatches;
+                    this.loadingUserMatches = false;
+                }
+            }
+            if(redirect)
                 this.viewOption = state;
         },
         async updateLeaderboard() {
             var x = 1;
             this.playerLeaderboard = await this.$store.dispatch('player/getPlayerLeaderboard', {
-                "statType": this.playerLeaderOption,
-                "offset": 0
+                offset: 0,
+                type: this.playerLeaderOption
             });
             this.playerLeaderboard.results.forEach( (player) => { player.position = x++ });
+        },
+        async loadMatches() {
+            this.upcoming = await this.$store.dispatch('match/listMatches', {
+                offset: 0,
+                type: "upcoming"
+            });
+            if(this.upcoming.results.length == 0) {
+                this.completed = await this.$store.dispatch('match/listMatches', {
+                    offset: 0,
+                    type: "completed"
+                });
+                this.displayMatches = this.completed;
+                this.sortOption = "completed";
+            } else {
+                this.displayMatches = this.upcoming;
+                this.sortOption = "upcoming";
+            }
         },
         async loadMore(type, option) {
             if(type == 0) {
                 if(this.searchTeams.length > 0) {
                     this.teamArray = this.searchTeams.map(item => item.teamId);
-                    var matches = await this.$store.dispatch('match/getMatches', {
-                        "dateOffset": -(new Date().getTimezoneOffset()),
-                        "offset": this.displayMatches.offset,
-                        "type": this.sortOption,
-                        "searchTeams": this.teamArray
+                    var matches = await this.$store.dispatch('match/listMatches', {
+                        offset: this.displayMatches.offset,
+                        type: this.sortOption,
+                        searchTeams: this.teamArray
                     });
                     matches.results.forEach((day) => {
                         var existing = this.displayMatches.results.find((item) => item.date == day.date);
@@ -684,10 +1023,9 @@ export default {
                     this.displayMatches.offset = matches.offset;
                 } else {
                     var target = (option == "upcoming") ? this.upcoming : this.completed;
-                    var matches = await this.$store.dispatch('match/getMatches', {
-                        "dateOffset": -(new Date().getTimezoneOffset()),
-                        "offset": target.offset,
-                        "type": option
+                    var matches = await this.$store.dispatch('match/listMatches', {
+                        offset: target.offset,
+                        type: option
                     });
                     matches.results.forEach((day) => {
                         var existing = target.results.find((item) => item.date == day.date);
@@ -703,8 +1041,8 @@ export default {
                 }
             } else if(type == 1) {
                 var players = await this.$store.dispatch('player/getPlayerLeaderboard', {
-                    "statType": this.playerLeaderOption,
-                    "offset": this.playerLeaderboard.offset
+                    offset: this.playerLeaderboard.offset,
+                    type: this.playerLeaderOption
                 });
                 var x = this.playerLeaderboard.offset + 1;
                 players.results.forEach((player) => { 
@@ -715,15 +1053,95 @@ export default {
                 this.playerLeaderboard.offset = players.offset;
             }
         },
-        createMatch() {
-            this.createMatchState = 0;
-            this.viewOption = 'createMatch';
+        openCreateMatch() {
+            this.matchWizard = {
+                state: 0,
+                loading: false,
+                mode: "create",
+                editMatchId: null,
+                createdMatch: {},
+                venueName: null,
+                venueAddress: null,
+                venueNumber: null,
+                team1: null,
+                team2: null,
+                startDate: null,
+                startTime: null
+            };
+            this.viewOption = 'matchWizard';
         },
-        stepCreateMatch(state, forward) {
-            this.createMatchState = (forward) ? state + 1 : state - 1;
+        openEditMatch(match) {
+            this.matchWizard = {
+                state: 0,
+                loading: false,
+                mode: "edit",
+                editMatchId: match.matchID,
+                createdMatch: {},
+                venueName: match.venueName,
+                venueAddress: match.venueAddress,
+                venueNumber: match.venueNumber,
+                team1: match.teams.team1,
+                team2: match.teams.team2,
+                startDate: this.momentUnix(match.startTime-300000).format("YYYY-MM-DD"),
+                startTime: this.momentUnix(match.startTime-300000).format("HH:mm")
+            };
+            this.viewOption = 'matchWizard';
+        },
+        async submitWizard() {
+            this.matchWizard.loading = true;
+            if(this.matchWizard.mode == "edit") {
+                var response = await this.$store.dispatch('match/updateMatchById', {
+                    matchId: this.matchWizard.editMatchId,
+                    startTime: moment(`${this.matchWizard.startDate} ${this.matchWizard.startTime}`).utc().valueOf(),
+                    team1ID: this.matchWizard.team1.teamID,
+                    team2ID: this.matchWizard.team2.teamID,
+                    venueName: this.matchWizard.venueName,
+                    venueAddress: this.matchWizard.venueAddress,
+                    venueNumber: this.matchWizard.venueNumber,
+                    accessToken: await this.$auth0.getAccessTokenSilently()
+                });
+
+                if(response) {
+                    this.matchWizard.loading = false;
+                    this.changeTabs(3, true);
+                } else { alert("Error updating match, please try again later."); }
+            
+            } else {
+                this.matchWizard.createdMatch = await this.$store.dispatch('match/createMatch', {
+                    startTime: moment(`${this.matchWizard.startDate} ${this.matchWizard.startTime}`).utc().valueOf(),
+                    team1ID: this.matchWizard.team1.teamID,
+                    team2ID: this.matchWizard.team2.teamID,
+                    venueName: this.matchWizard.venueName,
+                    venueAddress: this.matchWizard.venueAddress,
+                    venueNumber: this.matchWizard.venueNumber,
+                    accessToken: await this.$auth0.getAccessTokenSilently()
+                });
+                this.matchWizard.loading = false;
+                this.matchWizard.state = 3;
+            }
+        },
+        async deleteMatch(id, view, tab) {
+            var response = await this.$store.dispatch('match/deleteMatchById', {
+                matchId: id,
+                accessToken: await this.$auth0.getAccessTokenSilently()
+            });
+            if(response) {
+                if(view == 'myMatches' && tab == 'upcoming')
+                    this.changeTabs(3, true);
+                if(view == 'myMatches' && tab == 'completed')
+                    this.changeTabs(4, true);
+            } else {
+                alert("Error deleting match. Please try again later.");
+            }
         },
         openMatch(id) {
             window.location.href = `/match/${id}`;
+        },
+        momentUnix: function (time) {
+            return moment.unix((time)/1000);
+        },
+        moment: function (value) {
+            return moment(value);
         },
         getItemText(item) {
             return `${item.club.clubName} ${item.league.leagueName} ${item.gender}${item.ageDivision.toString().substr(2)}`;
@@ -732,10 +1150,10 @@ export default {
             return (match.startTime < new Date()) ? this.momentUnix(match.startTime).format("h:mm A") : this.momentUnix(match.startTime-(300_000)).format("h:mm A");
         },
         getMatchStatus(match, type) {
-            return (match.startTime > new Date() || match.state < 3) ? (type == 'featured') ? "Scheduled" : "Waiting to Start" : (match.period == 0) ? "In First Half" : (match.period == 1) ? "In Halftime" : (match.period == 2) ? "In Second Half" : (match.period == 3) ? "In Penalty Kicks" : "Game Finished";
+            return (match.startTime > new Date() || match.state < 3) ? (type == 'featured') ? "Waiting" : "Waiting to Start" : (match.period == 0) ? "In First Half" : (match.period == 1) ? "In Halftime" : (match.period == 2) ? "In Second Half" : (match.period == 3) ? "In Penalty Kicks" : "Game Finished";
         },
-        copyLink(id) {
-            navigator.clipboard.writeText(`https://alviva.live/${id}`);
+        copyLink(link) {
+            navigator.clipboard.writeText(link);
         }
     }
 }

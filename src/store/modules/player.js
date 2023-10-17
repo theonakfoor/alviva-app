@@ -29,7 +29,7 @@ export default {
         },
         async getPlayerLeaderboard({commit}, data) {
 
-            let response = await Api().get(`players/leaderboards?statType=${data.statType}&offset=${data.offset}`);
+            let response = await Api().get(`players/leaderboard?type=${data.type}&offset=${data.offset}`);
 
             commit('SET_PLAYER_LEADERBOARD', response.data)
             return response.data;

@@ -3,7 +3,7 @@ import axios from 'axios';
 export default () => {
 
     return axios.create({
-        baseURL: `https://api.playalviva.com`,
+        baseURL: `https://localhost:44387`,
         headers: {
             "Accept": "application/json",
             "Content-Type": "application/json"

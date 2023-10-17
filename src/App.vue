@@ -12,6 +12,7 @@ export default {
   setup() {},
   async mounted() {
 
+    /*
     let ipAddress = null;
     let location = "";
 
@@ -30,6 +31,7 @@ export default {
           ipAddress: ipAddress,
           location: location
       });
+    */
     
   }
 }

@@ -58,7 +58,7 @@
                                     <h1 class="mt-1">{{ `ALVA-${playerCard.playerId}` }}</h1>
                                 </v-col>
                             </v-row>
-                            <v-img :src="logoGrey" width="175" class="mt-15"></v-img>
+                            <v-img :src="logoGray" width="175" class="mt-15"></v-img>
                         </v-col>
                     </v-row>
                 </v-card>
@@ -403,13 +403,24 @@
     <!-- END Edit Event Dialog -->
 
     <!-- BEGIN Main Container -->
-    <div class="m__container" v-if="!this.loading">
+    <div class="m__container" v-if="!this.loading && (this.matchInfo != false)">
 
         <!-- BEGIN Nav Top -->
         <div class="g__navTop m">
             <div class="g__topGradient"></div>
-            <div class="g__navHead m px-10">
-                <v-img :src="logo" width="400"></v-img>
+
+            <div class="g__navHead m">
+
+                <div class="d-flex justify-content-between mb-8" style="width: 100%;">
+                    <div class="my-auto">
+                        <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
+                    </div>
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('account') : login()">
+                        <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
+                        <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
+                    </div>
+                </div>
+
                 <v-progress-linear 
                     :indeterminate="this.matchInfo.state != 3"
                     v-model="this.game.progress"
@@ -462,7 +473,7 @@
         <!-- END Nav Top -->
 
         <!-- BEGIN Team Check-in -->
-        <div class="m__content step teamCheckIn active pa-10 pt-11" v-if="this.matchInfo.state == 0 || this.matchInfo.state == 1" id="teamCheckIn">
+        <div class="m__content step teamCheckIn active pa-8 pt-10" v-if="this.matchInfo.state == 0 || this.matchInfo.state == 1" id="teamCheckIn">
             <h1 class="m__teamName">{{ getTeamName(this.currentTeam) }}</h1>
             <p class="m__clubName">{{ this.currentTeam.coach.lastName }}</p>
             
@@ -525,8 +536,8 @@
         <!-- END Team Check-in -->
 
         <!-- BEGIN Match Settings -->
-        <div :class="{'m__content':true, 'step':true, 'gameSettings':true, 'active':(this.matchInfo.state == 2 || this.toggleSettings), 'pa-10':true, 'pt-7':true}" v-if="(this.matchInfo.state == 2 || this.toggleSettings) && !this.toggleEvents">
-            <h1 class="g__label ms mt-3">Match Settings</h1>
+        <div :class="{'m__content':true, 'step':true, 'gameSettings':true, 'active':(this.matchInfo.state == 2 || this.toggleSettings), 'pa-10':true, 'pt-10':true}" v-if="(this.matchInfo.state == 2 || this.toggleSettings) && !this.toggleEvents">
+            <h1 class="g__label ms mt-0">Match Settings</h1>
             
             <p class="g__label mt-8">Half Length</p>
             <v-row class="mt-3">
@@ -599,8 +610,8 @@
                 </v-col>
             </v-row>
             <label class="m__timeopt custom d-flex mt-5">
-                <input type="radio" name="halftimeLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halftimeLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halftimeLength)" />
-                <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalftimeLength" :value="(this.matchInfo.gameTime.halftimeLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halftimeLength)) ? this.matchInfo.gameTime.halftimeLength/60 : ''"/>
+                <input type="radio" name="halftimeLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)" />
+                <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalftimeLength" :value="(this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)) ? this.matchInfo.gameTime.halftimeLength/60 : ''"/>
             </label>
 
             <p class="g__alert mt-8" id="halftimeLengthAlert"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please select a value for halftime length.</p>
@@ -711,7 +722,7 @@
 
         <!-- BEGIN Event View -->
         <div class="m__content step events active pa-10 pt-10" v-if="this.toggleEvents && !this.toggleSettings">
-            <h1 class="g__label ms">Match Events</h1>
+            <h1 class="g__label ms mt-0">Match Events</h1>
             <ul class="mt-6">
 
                 <!-- BEGIN Game Kickoff Event -->
@@ -771,7 +782,7 @@
                                 <button class="m__eventControl" @click="openEditEvent(event.eventID)">Edit Event</button>
                             </v-col>
                             <v-col :cols="(event.gameTime != 'PK') ? 3 : 12">
-                                <button class="m__eventControl delete" @click="this.deleteEventId = event.eventID; openConfirmation('delete');">Delete</button>
+                                <button class="m__eventControl delete" @click="this.deleteEventId = event.eventID; openConfirmation('delete');"><v-icon icon="mdi-delete"></v-icon></button>
                             </v-col>
                         </v-row>
                     </div>
@@ -803,13 +814,13 @@
                 <v-col cols="5" v-if="this.matchInfo.state != 3">
                     <button class="m__primary_button" @click="step()">Continue</button>
                 </v-col>
-                <v-col cols="2" v-if="this.matchInfo.state == 3">
+                <v-col cols="2" v-if="this.matchInfo.state == 3 && false">
                     <button class="btn btn-light" @click="this.toggleSettings = !this.toggleSettings; this.toggleEvents = false;"><v-icon class="m__settingsIcon">{{ (this.toggleSettings) ? 'mdi-close' : 'mdi-cog' }}</v-icon></button>
                 </v-col>
-                <v-col cols="4" v-if="this.matchInfo.state == 3">
+                <v-col :cols="(this.finishGame) ? 6 : 12" v-if="this.matchInfo.state == 3">
                     <button class="btn btn-light" @click="this.toggleEvents = !this.toggleEvents; this.toggleSettings = false;">{{ (this.toggleEvents) ? 'Controls' : 'Events' }}</button>
                 </v-col>
-                <v-col cols="6" v-if="this.matchInfo.state == 3">
+                <v-col cols="6" v-if="this.matchInfo.state == 3 && this.finishGame">
                     <button class="m__primary_button" @click="openConfirmation(4)" :disabled="!this.finishGame">Finish Game</button>
                 </v-col>
             </v-row>
@@ -819,17 +830,33 @@
     </div>
     <!-- END Main Container -->
 
+    <div class="g__topGradient" v-if="!this.loading && (this.matchInfo == false)"></div>
+    <div class="m__container" style="align-items: center !important; justify-content: center !important;" v-if="!this.loading && (this.matchInfo == false)">
+            <center>
+                <v-img :src="logo" @click="redirect('/')" width="500"></v-img>
+                <div style="max-width: 800px; font-size: 54px;">
+                    <v-icon icon="mdi-badge-account" style="font-size: 120px" color="red" class="my-15"></v-icon> <br>
+                    <strong>Unauthorized</strong> <br>
+                    You do not have permission to score this match.
+                </div>
+                <a href="/"><button class="e__action mt-15">Back to All Matches</button></a>
+            </center>
+    </div>
+
 </template>
 
 <script>
 import '../../assets/match.css';
-import logo from '../../assets/images/logo.svg';
-import logoGrey from '../../assets/images/logogrey.svg';
+import logo from '../../assets/images/playmaker.svg';
+import logoGray from '../../assets/images/playmaker-gray.svg';
 import vsIcon from '../../assets/images/vs.svg';
+import unknownProfile from '../../assets/images/user.jpg';
 import rotate from '../../assets/images/rotateDevice.jpg';
+import { useAuth0 } from '@auth0/auth0-vue';
 
 export default {
     data() {
+        const { loginWithRedirect, logout, user, isAuthenticated, isLoading } = useAuth0();
         return {
             loading: true,
             matchId: location.pathname.substring(7, 15),
@@ -905,9 +932,19 @@ export default {
             showHalftimeAlert: false,
             gameAlert: "",
             logo,
-            logoGrey,
+            logoGray,
+            unknownProfile,
             vsIcon,
-            rotate
+            rotate,
+            user,
+            isAuthenticated,
+            isLoading,
+            login: () => {
+                loginWithRedirect();
+            },
+            logout: () => {
+                logout({ returnTo: window.location.origin });
+            }
         }
     },
     async mounted() {
@@ -917,8 +954,9 @@ export default {
     },
     methods: {
         async loadMatchData() {
-            this.matchInfo = await this.$store.dispatch('match/getMatchById', {
-                matchId: this.matchId
+            this.matchInfo = await this.$store.dispatch('match/getScorekeeperMatchById', {
+                matchId: this.matchId,
+                accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async init() {
@@ -972,7 +1010,7 @@ export default {
                         if(now > start)
                             location.reload();
                         this.init();
-                    }
+                    } 
                     break;
             }
         },
@@ -985,7 +1023,8 @@ export default {
                         playerId: parseInt(key),
                         attendanceStatus: value
                     }
-                })
+                }),
+                accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async processSettings() {
@@ -993,7 +1032,8 @@ export default {
                 matchId: this.matchId,
                 halfLength: ($('input[name="halfLength"]:checked').val() == 'custom') ? parseInt($("#customHalfLength").val())*60 : parseInt($('input[name="halfLength"]:checked').val()),
                 halftimeLength: ($('input[name="halftimeLength"]:checked').val() == 'custom') ? parseInt($("#customHalftimeLength").val())*60 : parseInt($('input[name="halftimeLength"]:checked').val()),
-                state: 3
+                state: 3,
+                accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async changePeriod(state) {
@@ -1007,7 +1047,8 @@ export default {
                     await this.$store.dispatch('match/updateMatchById', {
                         matchId: this.matchId,
                         firstHalfLength: second,
-                        period: 1
+                        period: 1,
+                        accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 1;
                     this.inHalftime = true;
@@ -1019,7 +1060,8 @@ export default {
                     await this.$store.dispatch('match/updateMatchById', {
                         matchId: this.matchId,
                         actualHalftimeLength: second - this.matchInfo.gameTime.firstHalfLength,
-                        period: 2
+                        period: 2,
+                        accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 2;
                     break;
@@ -1031,7 +1073,8 @@ export default {
                         secondHalfLength: second - (this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength),
                         period: 3,
                         second: second,
-                        endTime: Date.now()
+                        endTime: Date.now(),
+                        accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 3;
                     this.matchInfo.match.events.push({
@@ -1045,7 +1088,8 @@ export default {
                     // Finish Game
                     var body = {
                         matchId: this.matchId,
-                        period: 4
+                        period: 4,
+                        accessToken: await this.$auth0.getAccessTokenSilently()
                     };
                     if(this.matchInfo.gameTime.period == 2) {
                         this.matchInfo.gameTime.secondHalfLength = second - (this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength);
@@ -1096,6 +1140,7 @@ export default {
             };
             var response = await this.$store.dispatch('match/addMatchEvent', {
                 matchId: this.matchId,
+                accessToken: await this.$auth0.getAccessTokenSilently(),
                 ...info
             });
             if(response != false) {
@@ -1145,6 +1190,7 @@ export default {
             };
             var response = await this.$store.dispatch('match/addMatchEvent', {
                 matchId: this.matchId,
+                accessToken: await this.$auth0.getAccessTokenSilently(),
                 ...info
             });
             if(response != false) {
@@ -1164,6 +1210,7 @@ export default {
             var response = await this.$store.dispatch('match/updateMatchEvent', {
                 matchId: this.matchId,
                 eventId: this.editEvent.eventId,
+                accessToken: await this.$auth0.getAccessTokenSilently(),
                 team: this.editEvent.team,
                 eventType: (['PENALTY_KICK', 'OWN_GOAL', 'HEADER_GOAL'].includes(this.editEvent.goalType)) ? this.editEvent.goalType : this.editEvent.type,
                 playerId: this.editEvent.player,
@@ -1177,7 +1224,8 @@ export default {
         async deleteEvent() {
             var response = await this.$store.dispatch('match/deleteMatchEvent', {
                 matchId: this.matchId,
-                eventId: this.deleteEventId
+                eventId: this.deleteEventId,
+                accessToken: await this.$auth0.getAccessTokenSilently()
             });
             if(response != false) {
                 location.reload();
@@ -1205,7 +1253,8 @@ export default {
             
             if(await this.$store.dispatch('match/updateMatchById', {
                 matchId: this.matchId,
-                startTime: newTime.getTime()
+                startTime: newTime.getTime(),
+                accessToken: await this.$auth0.getAccessTokenSilently()
             })) {
                 location.reload();
             }

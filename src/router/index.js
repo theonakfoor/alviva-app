@@ -4,7 +4,8 @@ import { authGuard } from "@auth0/auth0-vue";
 import Explore from '../views/Match/Main.vue'
 import Match from '../views/Match/Match.vue'
 import MatchView from '../views/Match/MatchView.vue'
-import MatchReport from '../views/Match/MatchReport.vue'
+
+import TeamProfile from '../views/Team/TeamProfile.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -21,9 +22,9 @@ const router = createRouter({
       component: MatchView
     },
     {
-      path: '/match/:id/report',
-      name: 'matchReport',
-      component: MatchReport
+      path: '/team/:id',
+      name: 'teamProfile',
+      component: TeamProfile
     },
     {
       path: '/',

@@ -169,8 +169,8 @@
 
                 </v-row>
 
-                <button class="mv__initialLoader_actionButton mt-12" @click="copyLink()" v-if="this.gameWaiting"><v-icon icon="mdi-link-variant" class="mr-2" color="#AC97FF"></v-icon> Copy Link</button>
-                <a href="/explore"><button class="mv__initialLoader_actionButton mt-5" v-if="this.gameWaiting"><v-icon icon="mdi-chevron-double-left" class="mr-2" color="#AC97FF"></v-icon> Back to All Matches</button></a>
+                <button class="e__action small gray mt-12" style="width: 500px !important" @click="copyLink()" v-if="this.gameWaiting">Copy Link</button>
+                <a href="/"><button class="e__action small mt-5" style="width: 500px !important" v-if="this.gameWaiting">Back to All Matches</button></a>
 
             </div>
         
@@ -184,12 +184,50 @@
             
             <!-- BEGIN Global Navigation -->
             <div class="g__navHead">
-                <v-img :src="logo" width="400"></v-img>
-                <a href="/explore"><v-chip size="x-large" class="g__navChip active mt-5">Matches</v-chip> </a>
-                <a href="/explore?t=1"><v-chip size="x-large" class="g__navChip mt-5 ml-5">Player Leaderboard</v-chip></a>
-                <a href="/explore?t=2"><v-chip size="x-large" class="g__navChip mt-5 ml-5">Statistics</v-chip></a>
+                <div class="d-flex justify-content-between" style="width: 100%;">
+                    <div class="my-auto">
+                        <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
+                    </div>
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('account') : login()">
+                        <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
+                        <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
+                    </div>
+                </div>
             </div>
             <!-- END Global Navigation -->
+
+            <div class="d-flex justify-content-between" style="padding: 25px; padding-top: 0px;">
+                <div>
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':true, 'mt-5':false}" @click="redirect('/?t=matches')" tonal color="#6847ED">Matches</v-chip> 
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':false, 'mt-5':false, 'ml-5':true}" @click="redirect('/?t=leader')" tonal color="#6847ED">Leaderboards</v-chip>
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':false, 'mt-5':false, 'ml-5':true}" @click="redirect('/?t=teams')" tonal color="#6847ED">Teams</v-chip>
+                </div>
+                <v-icon :icon="(!this.showMenu) ? 'mdi-menu' : 'mdi-close'" style="font-size: 50px" class="my-auto" @click="this.showMenu = !this.showMenu"></v-icon>
+            </div>
+
+            <!-- BEGIN User Menu -->
+            <div :class="{'e__section':true, 'e__userMenu':true, 'active':(this.showMenu)}" v-if="this.showMenu">
+                <!-- TODO: Possibly add extra pills here if other navigation items are needed -->
+                <div class="e__bubble">
+                    <div class="d-flex justify-content-between">
+                        <h3 style="font-size: 40px; font-weight: 900;" class="my-auto">Welcome{{ this.isAuthenticated ? `, ${this.user.given_name} ${this.user.family_name}!` : "!" }}</h3>
+                        <a style="font-size: 35px !important;" class="my-auto" @click="logout()" v-if="this.isAuthenticated">Sign Out</a>
+                    </div>
+                    <v-row class="mt-3">
+                        <v-col cols="6">
+                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'account')}" @click="changeView('account')">
+                                <v-icon icon="mdi-account-supervisor"></v-icon> My Account
+                            </div>
+                        </v-col>
+                        <v-col cols="6">
+                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches')">
+                                <v-icon icon="mdi-soccer"></v-icon> My Matches
+                            </div>
+                        </v-col>
+                    </v-row>
+                </div>
+            </div>
+            <!-- END User Menu -->
 
             <!-- BEGIN Match Status -->
             <div class="g__navStatus mv">
@@ -248,93 +286,58 @@
             <!-- BEGIN Overall Score View -->
             <div class="mv__scoreBox overall">
 
-                <div class="title">
-                    <span class="mv__contentLabel">Overall Score</span>
+                <div class="mv__scoreBox_inner">
+                    <div class="title">
+                        <span class="mv__contentLabel">Overall Score</span>
+                    </div>
+
+                    <v-row class="mt-2 mb-2">
+
+                        <v-col cols=6 class="mv__teamScore" @click="redirect(`/team/${this.matchInfo.teams.team1.teamId}?from=${this.matchId}`)">
+                            
+                            <div class="mv__score">
+                                <span class="g__gradientText blue">{{ this.matchInfo.match.team1.score }}</span>
+                                <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore > this.matchInfo.match.team2.overallScore"></v-icon>
+                            </div>
+
+                            <v-chip class="mv__pkScore blue mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team1.penaltyKickScore }}</v-chip>
+                            <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
+
+                            <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</span>
+                            <span class="mv__coachName">{{ this.matchInfo.teams.team1.coach.lastName }}</span>
+
+                        </v-col>    
+
+                        <v-col cols=6 class="mv__teamScore" @click="redirect(`/team/${this.matchInfo.teams.team2.teamId}?from=${this.matchId}`)">
+
+                            <div class="mv__score">
+                                <span class="g__gradientText red">{{ this.matchInfo.match.team2.score }}</span>
+                                <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore < this.matchInfo.match.team2.overallScore"></v-icon>
+                            </div>
+
+                            <v-chip class="mv__pkScore red mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team2.penaltyKickScore }}</v-chip>
+                            <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
+
+                            <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</span>
+                            <span class="mv__coachName">{{ this.matchInfo.teams.team2.coach.lastName }}</span>
+
+                        </v-col>
+
+                    </v-row>
                 </div>
-
-                <v-row class="mt-2">
-
-                    <v-col cols=6 class="mv__teamScore">
-                        
-                        <div class="mv__score">
-                            <span class="g__gradientText blue">{{ this.matchInfo.match.team1.score }}</span>
-                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore > this.matchInfo.match.team2.overallScore"></v-icon>
-                        </div>
-
-                        <v-chip class="mv__pkScore blue mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team1.penaltyKickScore }}</v-chip>
-                        <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
-
-                        <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</span>
-                        <span class="mv__coachName">{{ this.matchInfo.teams.team1.coach.lastName }}</span>
-
-                    </v-col>    
-
-                    <v-col cols=6 class="mv__teamScore">
-
-                        <div class="mv__score">
-                            <span class="g__gradientText red">{{ this.matchInfo.match.team2.score }}</span>
-                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore < this.matchInfo.match.team2.overallScore"></v-icon>
-                        </div>
-
-                        <v-chip class="mv__pkScore red mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team2.penaltyKickScore }}</v-chip>
-                        <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
-
-                        <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</span>
-                        <span class="mv__coachName">{{ this.matchInfo.teams.team2.coach.lastName }}</span>
-
-                    </v-col>
-
-                </v-row>
 
             </div>
             <!-- END Ovearll Score View -->
 
-            <!-- BEGIN Yellow Card Display 
-            <div class="mv__scoreBox">
-                <v-row>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__eventScore blue">{{ this.team1Scores['YELLOW_CARD'] }}</span>
-                    </v-col>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__contentLabel">Yellow Cards</span>
-                    </v-col>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__eventScore red">{{ this.team2Scores['YELLOW_CARD'] }}</span>
-                    </v-col>
-
-                </v-row>
+            <div style="width: 100%" class="d-flex justify-content-between">
+                <div class="mv__contentLabel events">Match Events</div>
+                <a href="#"><div class="mv__contentLabel events"><v-icon icon="mdi-rotate-right"></v-icon> Extra Info</div></a>
             </div>
-             END Yellow Card Display -->
-
-            <!-- BEGIN Red Card Display 
-            <div class="mv__scoreBox">
-                <v-row>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__eventScore blue">{{ this.team1Scores['RED_CARD'] }}</span>
-                    </v-col>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__contentLabel">Red Cards</span>
-                    </v-col>
-
-                    <v-col cols="4" class="mv__subScore my-auto">
-                        <span class="mv__eventScore red">{{ this.team2Scores['RED_CARD'] }}</span>
-                    </v-col>
-
-                </v-row>
-            </div>
-             END Red Card Display -->
-
-            <div class="mv__contentLabel events">Match Events</div>
 
             <!-- BEGIN Match Events -->
             <div class="mv__eventBox" id="eventBox">
 
-                <ul class="mt-6" v-if="this.loadEvents">
+                <ul class="mt-1" v-if="this.loadEvents">
 
                     <!-- BEGIN Game Kickoff Event -->
                     <li>
@@ -413,8 +416,6 @@
 
                 <center>
                     <p class="mv__eventsEnd mt-1">You have reached the end of match events.</p>
-                    <img :src="logoGrey" width="125" class="mt-3">
-                    <p class="g__legal mt-3">&copy; {{ new Date().getFullYear() }} Alviva, LLC.</p>
                 </center>
 
             </div>
@@ -445,7 +446,7 @@
                 </v-col>
 
                 <v-col cols="6" class="my-auto">
-                    <button class="mv__copyLink" @click="copyLink()"><v-icon icon="mdi-link-variant" class="mr-2" style="color: #AC97FF"></v-icon> Copy Link</button>
+                    <button class="e__action small gray" @click="copyLink()" style="padding: 10px 40px 10px 40px !important; font-size: 33px !important; width: 350px !important;">Copy Link</button>
                 </v-col>
 
             </v-row>
@@ -459,12 +460,15 @@
 
 <script>
 import '../../assets/match.css';
-import logo from '../../assets/images/logo.svg';
-import logoGrey from '../../assets/images/logogrey.svg';
+import logo from '../../assets/images/playmaker.svg';
+import logoGray from '../../assets/images/playmaker-gray.svg';
 import vsIcon from '../../assets/images/vs.svg';
+import unknownProfile from '../../assets/images/user.jpg';
+import { useAuth0 } from '@auth0/auth0-vue';
 
 export default {
     data() {
+        const { loginWithRedirect, logout, user, isAuthenticated, isLoading } = useAuth0();
         return {
             loading: true,
             loadEvents: false,
@@ -499,11 +503,22 @@ export default {
             loadingMessage: "Fetching game data...",
             matchInfo: null,
             showTip: true,
+            showMenu: false,
             connectionState: 0,
             viewerCount: 0,
             logo,
-            logoGrey,
-            vsIcon
+            logoGray,
+            unknownProfile,
+            vsIcon,
+            user,
+            isAuthenticated,
+            isLoading,
+            login: () => {
+                loginWithRedirect();
+            },
+            logout: () => {
+                logout({ returnTo: window.location.origin });
+            }
         }
     },
     async mounted() {
@@ -514,10 +529,9 @@ export default {
         });
         this.initPlayerList();
         this.initPusherConnection();
-        this.teamSurveyDialog = (this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
         setTimeout(() => { 
             this.initGame(); 
-            this.teamSurveyDialog = (this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
+            this.teamSurveyDialog = (this.matchInfo.state > 2 && this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
             setTimeout(() => { 
                 $("#eventBox").css("max-height", `${Math.floor($("#eventBox").outerHeight())}px`);
                 this.loadEvents = true;
@@ -581,6 +595,7 @@ export default {
             let gmm = null;
             let addl = null;
             if(now > start) {
+                this.teamSurveyDialog = (this.matchInfo.state > 2 && this.matchInfo.gameTime.period < 4 && this.rootingTeam == null);
                 switch(this.matchInfo.gameTime.period) {
                     // First half
                     case 0:
@@ -745,7 +760,7 @@ export default {
         },
         initPusherConnection() {
             if(this.matchInfo.gameTime.period < 4) {
-                var pusher = new Pusher('3a00d70ea1143e086a6a', {
+                var pusher = new Pusher('68ee48eaf887ec8b4684', {
                     cluster: 'us3'
                 });
                 var channel = pusher.subscribe(this.matchId);
@@ -874,6 +889,9 @@ export default {
         },
         copyLink() {
             navigator.clipboard.writeText(`https://alviva.live/${this.matchId}`);
+        },
+        redirect(location) {
+            window.location.href = location;
         }
     }
 }
