@@ -30,10 +30,10 @@ body,html {
 }
 
 .e__recapAvatar {
-    width: 125px !important;
-    height: 125px !important;
-    max-width: 125px !important;
-    max-height: 125px !important;
+    width: 145px !important;
+    height: 145px !important;
+    max-width: 145px !important;
+    max-height: 145px !important;
     border: 8px solid white !important;
     border-radius: 1000px !important;
     background: white !important;
@@ -142,9 +142,16 @@ body,html {
     text-align: center !important;
 }
 
+.mv__hostRating_container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 900px;
+    text-align: center !important;
+}
+
 .mv__teamSurvey_container {
     background: white;
-    border: 2px solid #d3d3d3;
     border-radius: 20px;
     padding: 40px;
     max-width: 900px;
@@ -162,7 +169,7 @@ body,html {
     border: 8px solid #d3d3d3;
     border-radius: 25px;
     background: #f2f2f2;
-    padding: 20px;
+    padding: 50px;
     font-size: 35px;
 }
 
@@ -181,6 +188,7 @@ body,html {
 .mv__teamSurvey_teamButton.grey {
     padding: 30px;
     font-size: 35px;
+    font-weight: 600;
 }
 
 .g__clubAvatar {
@@ -257,6 +265,32 @@ body,html {
     display: flex; 
     flex-direction: column;
     height: 100%;
+}
+
+.recap__container {
+    height: 100vh;
+    align-items: center !important;
+    scroll-snap-type: y mandatory !important;
+    overflow-y: scroll !important;
+}
+
+.recap__slide {
+    box-sizing: border-box;
+    height: 100vh !important;
+    width: 100% !important;
+    scroll-snap-align: start !important;
+    font-size: 50px;
+    padding: 15px;
+    padding-top: 5px;
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative;
+}
+
+.recap__slide.loading {
+    align-items: center;
+    justify-content: center;
 }
 
 .e__container {
@@ -555,13 +589,6 @@ body,html {
     padding: 5px !important;
 }
 
-.mv__score {
-    font-weight: 800 !important; 
-    font-family: 'Poppins' !important; 
-    display: block !important; 
-    font-size: 80px !important;
-}
-
 .g__gradientText.blue {
     background-color: #0000ff;
     background-image: linear-gradient(to right, #0000ff, #8080ff);
@@ -609,6 +636,11 @@ body,html {
     font-size: 35px !important;
 }
 
+.r__teamName {
+    font-weight: 600 !important;
+    font-size: 40px !important;
+}
+
 .mv__coachName {
     display: block !important; 
     color: black !important; 
@@ -637,6 +669,20 @@ body,html {
     height: auto !important;
     overflow-y: scroll !important;
     text-align: left !important;
+}
+
+.r__eventBox {
+    flex: 1 1 auto;
+    padding: 0px !important; 
+    height: auto !important;
+    overflow-y: scroll !important;
+    flex-direction: column !important;
+}
+
+.r__eventBox.empty {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 .mv__timeline {
@@ -1281,13 +1327,6 @@ input[type=text] {
     background: rgba(255,0,0,0.1);
 }
 
-.e__score {
-    margin: 0px !important; 
-    font-size: 50px !important; 
-    color: black !important;
-    font-weight: 600 !important;
-}
-
 .e__winner {
     font-size: 50px !important; 
     margin-bottom: 13px !important; 
@@ -1515,6 +1554,47 @@ input[type=text] {
 
 @keyframes fade-in {
     100% { opacity: 1; }
+}
+
+@keyframes update {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0px, 0);
+    }
+  }
+
+.e__score {
+    margin: 0px !important; 
+    font-size: 50px !important; 
+    color: black !important;
+    font-weight: 600 !important;
+    animation: update 0.75s forwards !important;
+}
+
+.mv__score {
+    font-weight: 800 !important; 
+    font-family: 'Poppins' !important; 
+    display: block !important; 
+    font-size: 80px !important;
+    animation: update 1.5s forwards !important;
+}
+
+.r__score {
+    font-weight: 800 !important; 
+    font-family: 'Poppins' !important; 
+    display: block !important; 
+    font-size: 100px !important;
+    animation: update 1.5s forwards !important;
+}
+
+.r__winnerDisplay {
+    font-size: 50px !important; 
+    max-width: 600px;
+    animation: update 1.5s forwards !important;
 }
 
 .m__viewCards_button {
@@ -1953,6 +2033,8 @@ input[type="radio"]:checked + .m__timeopt {
 .m__gameAlert {
     padding: 30px !important;
     font-size: 30px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
 }
 
 .m__dialog {
@@ -2103,3 +2185,4 @@ li:last-child .line {
 .v-selection-control__input {
     font-size: 40px !important;
 }
+

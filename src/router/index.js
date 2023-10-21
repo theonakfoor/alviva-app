@@ -7,6 +7,8 @@ import MatchView from '../views/Match/MatchView.vue'
 
 import TeamProfile from '../views/Team/TeamProfile.vue'
 
+import RecapView from '../views/Recap/Recap.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -20,6 +22,11 @@ const router = createRouter({
       path: '/match/:id',
       name: 'matchView',
       component: MatchView
+    },
+    {
+      path: '/recap/:id',
+      name: 'recapView',
+      component: RecapView
     },
     {
       path: '/team/:id',

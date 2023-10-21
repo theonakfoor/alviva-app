@@ -415,7 +415,7 @@
                     <div class="my-auto">
                         <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
                     </div>
-                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('account') : login()">
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? redirect('/?t=myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
                         <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
                     </div>
@@ -475,7 +475,7 @@
         <!-- BEGIN Team Check-in -->
         <div class="m__content step teamCheckIn active pa-8 pt-10" v-if="this.matchInfo.state == 0 || this.matchInfo.state == 1" id="teamCheckIn">
             <h1 class="m__teamName">{{ getTeamName(this.currentTeam) }}</h1>
-            <p class="m__clubName">{{ this.currentTeam.coach.lastName }}</p>
+            <p class="m__clubName">{{ (this.currentTeam.coach != null) ? this.currentTeam.coach.lastName : "" }}</p>
             
             <button class="m__viewCards_button mt-10" @click="openAllCards()" elevation=0 depressed outlined>View All Player Cards <v-icon icon="mdi-cards" class="ml-3 mb-2" color="#6847ED"></v-icon></button>
             <hr class="mt-10 mb-5">
@@ -653,7 +653,7 @@
 
                         <div v-if="this.gameFinished">
                             <p class="m__overlayText halftime"><strong>Game Over</strong></p>
-                            <p class="m__overlayText length">This game has finished. Please contact matchmakers if you believe this to be a mistake.</p>
+                            <p class="m__overlayText length">This match has finished. You cannot add any new goals or events. You may edit existing events below.</p>
                         </div>
                         
                     </v-col>
@@ -1592,6 +1592,9 @@ export default {
         },
         roundMinutes(seconds) {
             return Math.round(seconds/60) * 60;
+        },
+        redirect(location) {
+            window.location.href = location;
         }
     }
 }

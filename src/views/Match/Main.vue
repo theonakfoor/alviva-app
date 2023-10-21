@@ -120,35 +120,9 @@
             <div>
                 <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; 17 unseen</span></h1>
                 <div class="e__matchScroll">
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
-                    <div class="my-auto e__recap mr-5">
-                        <img src="https://s3.amazonaws.com/images.totalglobalsports.com/ClubImages/Logos/e57c009ee14d497980cd8dd106e5b4b0_LegendsAll.png" class="e__recapAvatar">
-                    </div>
-
+                    <div class="my-auto e__recap mr-5" v-for="recap in this.recaps.results">
+                        <img :src="recap.thumbImage" class="e__recapAvatar" @click="redirect(`/recap/${recap.recapID}`)">
+                    </div>                    
                 </div>
                 <!-- <hr class="my-8" style="background-color: #d3d3d3; height: 3px;"> -->
             </div>
@@ -234,14 +208,14 @@
                                     <p :class="{'teamName':true, 'e__highlight_blue':(this.teamArray.includes(match.teams.team1.teamId))}">{{ match.teams.team1.teamName }}</p>
                                     <p class="coachName">{{ match.teams.team1.coachLastName }}</p>
                                 </div>
-                                <span class="e__score" v-if="match.state >= 3 && match.startTime < new Date()"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore > match.teams.team2.overallScore"></v-icon>{{ match.teams.team1.score }} <v-chip class="mv__pkScore blue mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team1.penaltyKickScore }}</v-chip></span>
+                                <div class="e__score" v-if="match.state >= 3 && match.startTime < new Date()" :key="match.teams.team1.score"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore > match.teams.team2.overallScore || match.teams.team1.score > match.teams.team2.score"></v-icon>{{ match.teams.team1.score }} <v-chip class="mv__pkScore blue mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team1.penaltyKickScore }}</v-chip></div>
                             </div>
                             <div class="d-flex justify-content-between mt-3">
                                 <div class="team2 my-auto">
                                     <p :class="{'teamName':true, 'e__highlight_red':(this.teamArray.includes(match.teams.team2.teamId))}">{{ match.teams.team2.teamName }}</p>
                                     <p class="coachName">{{ match.teams.team2.coachLastName }}</p>
                                 </div>
-                                <span class="e__score" v-if="match.state >= 3 && match.startTime < new Date()"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore < match.teams.team2.overallScore"></v-icon>{{ match.teams.team2.score }} <v-chip class="mv__pkScore red mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team2.penaltyKickScore }}</v-chip></span>
+                                <div class="e__score" v-if="match.state >= 3 && match.startTime < new Date()" :key="match.teams.team2.score"><v-icon class="e__winner mr-3" icon="mdi-crown" v-if="match.teams.team1.overallScore < match.teams.team2.overallScore || match.teams.team1.score < match.teams.team2.score"></v-icon>{{ match.teams.team2.score }} <v-chip class="mv__pkScore red mb-1 ml-3" v-if="match.teams.team1.penaltyKickScore > 0 || match.teams.team2.penaltyKickScore > 0">{{ match.teams.team2.penaltyKickScore }}</v-chip></div>
                             </div>
                             <div class="mt-5">
                                 <v-row>
@@ -269,7 +243,7 @@
                                         <p class="e__matchLocation" style="margin: 0;"><strong>{{ match.venueName }}</strong></p>
                                         <p class="e__matchLocation" style="margin: 0;">{{ match.venueNumber }} &bull; {{ getMatchTime(match) }}</p>
                                     </div>
-                                    <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto">{{ getMatchStatus(match, 'list') }}</p>
+                                    <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto"><div class="spinner-grow text-danger mr-2" v-if="!['Waiting to Start', 'Game Finished'].includes(getMatchStatus(match, 'list'))"></div> {{ getMatchStatus(match, 'list') }}</p>
                                 </div>
                             </div>
                             
@@ -282,8 +256,11 @@
                                     <div class="ml-5 my-auto">
                                         <p class="m-0" style="font-size: 35px; font-weight: 600;">{{ match.owner.firstName}} {{ match.owner.lastName }}</p>
                                         <div class="d-flex justify-content-start">
-                                            <v-icon icon="mdi-octagram" color="#6847ed" style="font-size: 40px" class="my-auto mr-2"></v-icon>
-                                            <div class="my-auto" style="font-size: 30px; "><p style="margin: 0 !important; font-weight: 600; display: inline-block">5.0</p> <a href="#" class="ml-2">What's this?</a></div>
+                                            <v-icon icon="mdi-octagram" :color="(match.owner.hostRating != null) ? '#6847ed' : '#d7d7d7'" style="font-size: 40px" class="my-auto mr-2"></v-icon>
+                                            <div class="my-auto" style="font-size: 30px; ">
+                                                <p style="margin: 0 !important; font-weight: 600; display: inline-block">{{ (match.owner.hostRating != null) ? match.owner.hostRating : "Unrated" }}</p> 
+                                                <a href="#" class="ml-2">What's this?</a>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -522,10 +499,10 @@
 
             <div class="e__bubble mt-8">
                 <h1 class="e__label mb-5">Host Rating</h1>
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#3011AD"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#3011AD"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#3011AD"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#3011AD"></v-icon> 
+                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
+                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
+                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
+                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
                 <v-icon icon="mdi-octagram" style="font-size: 70px" color="#d7d7d7"></v-icon>
                 <p style="font-size: 30px;" class="mt-5"> <v-icon icon="mdi-check-circle-outline" color="green"></v-icon> <strong>Good standing.</strong> Approved for future hosting.</p>
             </div>
@@ -555,7 +532,7 @@
                 <!-- BEGIN Matches -->
                 <div v-for="match in day.matches">
 
-                    <div class="e__match" @click="openMatch(match.matchID)">
+                    <div class="e__match">
                         <div class="d-flex justify-content-between">
                             <div class="team1 my-auto">
                                 <p class="teamName">{{ match.teams.team1.teamName }}</p>
@@ -599,29 +576,25 @@
                                 <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto">{{ getMatchStatus(match, 'list') }}</p>
                             </div>
                         </div>
-                        
-                    </div>
 
-                    <div class="e__matchInfo d-flex justify-content-between">
-                        <div v-if="!(match.startTime >= this.moment().startOf('day').utc().valueOf() && match.startTime <= this.moment().endOf('day').utc().valueOf())">
-                            <button class="e__action small gray" style="width: 400px !important" v-if="this.matchesTab == 'upcoming'" @click="openEditMatch(match)">Edit Info</button>
-                            <button class="e__action small red ml-3" style="width: 100px !important" @click="deleteMatch(match.matchID, this.viewOption, this.matchesTab)"><v-icon icon="mdi-delete" class="ml-2"></v-icon></button>
-                        </div>
-                        <div v-if="(match.startTime >= this.moment().startOf('day').utc().valueOf() && match.startTime <= this.moment().endOf('day').utc().valueOf())">
-                            <button class="e__action small" style="width: 510px !important;" v-if="this.matchesTab == 'upcoming'">Start Match <v-icon icon="mdi-arrow-right" class="ml-3"></v-icon></button>
-                        </div>
-                        <v-menu>
-                            <template v-slot:activator="{ props }">
-                                <v-icon class="e__dots my-auto" icon="mdi-dots-vertical" v-bind="props"></v-icon>
-                            </template>
-                            <div class="e__matchMenu">
-                                <div class="d-flex justify-content-between" @click="copyLink(match.matchID)">
-                                    <span>Copy Shareable Link</span>
-                                    <v-icon icon="mdi-link-variant" class="mr-2" color="#AC97FF"></v-icon>
-                                </div>
-                                <small class="e__menuFooter">Match ID: {{ match.matchID }}</small>
-                            </div>
-                        </v-menu>
+                        <v-row class="mt-2">
+
+                            <v-col cols="8">
+                                <button class="e__action small gray" v-if="this.matchesTab == 'upcoming' && (this.moment().utc().valueOf() < match.startTime && !(match.startTime - this.moment().utc().valueOf() <= 5400000))" @click="openEditMatch(match)">Edit Info</button>
+                                <button class="e__action small gray" v-if="this.matchesTab == 'completed'" @click="openMatchScorekeeper(match.matchID)">Edit Events</button>
+                                <button class="e__action small" v-if="this.matchesTab == 'upcoming' && (match.startTime - this.moment().utc().valueOf() <= 5400000 || this.moment().utc().valueOf() >= match.startTime)" @click="openMatchScorekeeper(match.matchID)">{{ this.moment().utc().valueOf() >= match.startTime ? "Open" : "Start" }} Match</button>
+                            </v-col>
+
+                            <v-col cols="2">
+                                <button class="e__action small gray" @click="copyLink()"><v-icon icon="mdi-link"></v-icon></button>
+                            </v-col>
+
+                            <v-col cols="2">
+                                <button class="e__action small red" @click="deleteMatch(match.matchID, this.viewOption, this.matchesTab)"><v-icon icon="mdi-delete"></v-icon></button>
+                            </v-col>
+
+                        </v-row>
+
                     </div>
 
                     <hr style="border: 2px solid #b3b3b3; margin-top: 25px;" v-if="day.matches.length > 1 && index != day.matches.length - 1">
@@ -669,8 +642,8 @@
             
             <!-- BEGIN Progress Indicators -->
             <h1 class="e__label mb-5" style="font-size: 65px !important;">{{ (this.matchWizard.mode == 'create') ? "Create a New Match" : "Edit Match" }}</h1>
-            <div style="margin: 0; font-size: 35px;" class="d-flex mb-8" v-if="this.matchWizard.state != 3"> <v-chip style="font-size: 35px; padding: 25px" color="primary">Step {{ this.matchWizard.state + 1 }}</v-chip> <p class="my-auto ml-4">{{ (this.matchWizard.state == 0) ? 'Enter location details' : 'Enter team details'}}</p> </div>
-            <v-progress-linear style="height: 20px; border-radius: 20px;" class="mt-5" :model-value="33.33 * (this.matchWizard.state+1)" color="primary" v-if="this.matchWizard.state != 3"></v-progress-linear>
+            <div style="margin: 0; font-size: 35px;" class="d-flex mb-8" v-if="this.matchWizard.state != 3"> <v-chip style="font-size: 35px; padding: 25px" color="#6847ed">Step {{ this.matchWizard.state + 1 }}</v-chip> <p class="my-auto ml-4">{{ (this.matchWizard.state == 0) ? 'Enter location details' : 'Enter team details'}}</p> </div>
+            <v-progress-linear style="height: 20px; border-radius: 20px;" class="mt-5" :model-value="33.33 * (this.matchWizard.state+1)" color="#6847ed" v-if="this.matchWizard.state != 3"></v-progress-linear>
             <!-- END Progress Indicators -->
 
             <!-- BEGIN Location Info -->
@@ -852,6 +825,7 @@ export default {
             upcomingUserMatches: {},
             completedUserMatches: {},
             playerLeaderboard: {},
+            recaps: {},
             sortOption: "upcoming",
             matchesTab: "upcoming",
             playerLeaderOption: "Goals",
@@ -887,10 +861,13 @@ export default {
         }
     },
     async mounted() {
+        Pusher.logToConsole = true;
         this.teams = await this.$store.dispatch('team/getAllTeams');
         await this.loadMatches();
-        if(this.$route.query.t != undefined)
-            await this.changeView(this.$route.query.t);
+        this.recaps = await this.$store.dispatch('recap/listRecaps', {
+            offset: 0
+        });
+        this.initPusherConnection();
         this.loading = this.isLoading;
     },
     watch: {
@@ -899,8 +876,10 @@ export default {
                 this.$nextTick(() => this.searchTeams.pop())
             }
         },
-        isLoading(val) {
+        async isLoading(val) {
             this.loading = val;
+            if(this.$route.query.t != undefined)
+                await this.changeView(this.$route.query.t);
         }
     },
     methods: {
@@ -1134,8 +1113,56 @@ export default {
                 alert("Error deleting match. Please try again later.");
             }
         },
+        initPusherConnection() {
+            var pusher = new Pusher('68ee48eaf887ec8b4684', {
+                cluster: 'us3'
+            });
+            var channel = pusher.subscribe("global-matches");
+            channel.bind('EventUpdate', (data) => {
+                this.displayMatches.results.forEach(day => {
+                    var target = day.matches.find(match => match.matchID == data.MatchID);
+                    if(target != undefined) {
+                        if(target.teams.team1 == null || target.teams.team2 == null) {
+                            target.teams.team1 = {
+                                score: data.Team1.Score,
+                                overallScore: data.Team1.OverallScore,
+                                penaltyKickScore: data.Team1.PenaltyKickScore
+                            };
+                            target.teams.team2 = {
+                                score: data.Team2.Score,
+                                overallScore: data.Team2.OverallScore,
+                                penaltyKickScore: data.Team2.PenaltyKickScore
+                            };
+                        } else {
+                            target.teams.team1.score = data.Team1.Score;
+                            target.teams.team1.overallScore = data.Team1.OverallScore;
+                            target.teams.team1.penaltyKickScore = data.Team1.PenaltyKickScore;
+                            target.teams.team2.score = data.Team2.Score;
+                            target.teams.team2.overallScore = data.Team2.OverallScore;
+                            target.teams.team2.penaltyKickScore = data.Team2.PenaltyKickScore;
+                        }
+                    }
+                });
+            });
+            channel.bind('StateUpdate', (data) => {
+                this.displayMatches.results.forEach(day => {
+                    var target = day.matches.find(match => match.matchID == data.MatchID);
+                    if(target != undefined) {
+                        if(data.State != null)
+                            target.state = data.State;
+                        if(data.Period != null)
+                            target.period = data.Period;
+                        if(data.StartTime != null)
+                            target.startTime = data.StartTime;
+                    }
+                }); 
+            });
+        },
         openMatch(id) {
             window.location.href = `/match/${id}`;
+        },
+        openMatchScorekeeper(id) {
+            window.location.href = `/match/${id}/score`;
         },
         momentUnix: function (time) {
             return moment.unix((time)/1000);
@@ -1154,6 +1181,9 @@ export default {
         },
         copyLink(link) {
             navigator.clipboard.writeText(link);
+        },
+        redirect(location) {
+            window.location.href = location;
         }
     }
 }

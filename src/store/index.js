@@ -4,13 +4,17 @@ import matchModule from './modules/match';
 import teamModule from './modules/team';
 import playerModule from './modules/player';
 import visitorModule from './modules/visitor';
+import userModule from './modules/user';
+import recapModule from './modules/recap';
 
 export default createStore({
     modules: {
         match: matchModule,
         team: teamModule,
         player: playerModule,
-        visitor: visitorModule
+        visitor: visitorModule,
+        user: userModule,
+        recap: recapModule
     },
     state: {
         user: null

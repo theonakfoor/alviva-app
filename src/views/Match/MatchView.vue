@@ -82,7 +82,7 @@
         width="auto"
         v-model="teamSurveyDialog">
         <div class="mv__teamSurvey_container">
-            <h1>Which team are you rooting for?</h1>
+            <h1 style="font-weight: 600; font-size: 50px; margin: 0;">Which team are you rooting for?</h1>
 
             <v-row class="mt-4">
 
@@ -113,6 +113,40 @@
         </div>
     </v-dialog>
     <!-- END Team Survey Dialog -->
+
+    <!-- BEGIN Host Rating Dialog -->
+    <v-dialog
+        width="auto"
+        v-model="hostRatingDialog" persistent>
+        <div class="mv__hostRating_container">
+            <h1 style="font-weight: 600; font-size: 50px; margin: 0;">Host Rating</h1>
+            
+            <div v-if="!this.hostRatingSubmitted">
+                <div class="my-15">
+                    <v-icon icon="mdi-octagram" style="font-size: 90px" @click="this.hostRating = 1; this.hostRatingAlert = false;" :color="(this.hostRating >= 1) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 90px" @click="this.hostRating = 2; this.hostRatingAlert = false;" :color="(this.hostRating >= 2) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 90px" @click="this.hostRating = 3; this.hostRatingAlert = false;" :color="(this.hostRating >= 3) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 90px" @click="this.hostRating = 4; this.hostRatingAlert = false;" :color="(this.hostRating >= 4) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 90px" @click="this.hostRating = 5; this.hostRatingAlert = false;" :color="(this.hostRating == 5) ? '#6847ED' : '#d7d7d7'"></v-icon>
+                    <p style="font-weight: 600; font-size: 50px; margin: 0;" class="mt-3" v-if="this.hostRating > 0">{{ (this.hostRating == 1) ? "Blatantly Dishonest" : (this.hostRating == 2) ? "Inaccurate" : (this.hostRating == 3) ? "OK" : (this.hostRating == "4") ? "Good" : "Outstanding" }}</p>
+                    <p style="font-weight: 100; font-size: 30px; margin: 0;" class="mt-5" v-if="!this.hostRatingAlert">Tap a star to select that rating</p>
+                    <p style="font-weight: 100; font-size: 30px; margin: 0; color: red;" class="mt-5" v-if="this.hostRatingAlert">Please select a rating by tapping a star</p>
+                </div>  
+
+                <h3 style="font-weight: 200; font-size: 45px; margin: 0;">How would you rate {{ this.matchInfo.owner.firstName }}'s scoring during this match?</h3>
+                <button class="e__action small mt-10" @click="submitHostRating()">Submit Rating</button>
+            </div>
+
+            <div v-if="this.hostRatingSubmitted">
+                <v-icon icon="mdi-check-circle-outline" color="green" class="mt-15" style="font-size: 120px;"></v-icon>
+                <h1 style="font-weight: 600; font-size: 55px; margin: 0; color: green" class="mt-5 mb-15">Rating Submitted</h1>
+                <h3 style="font-weight: 200; font-size: 45px; margin: 0;">Thank you for your feedback! Ratings help us build a better commmunity.</h3>
+                <button class="e__action small gray mt-10" @click="this.hostRatingDialog = false">Close</button>
+            </div>
+
+        </div>
+    </v-dialog>
+    <!-- END Host Rating Dialog -->
 
     <!-- BEGIN Conncetion Issue Dialog -->
     <v-dialog
@@ -188,7 +222,7 @@
                     <div class="my-auto">
                         <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
                     </div>
-                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('account') : login()">
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? redirect('/?t=myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
                         <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
                     </div>
@@ -295,7 +329,7 @@
 
                         <v-col cols=6 class="mv__teamScore" @click="redirect(`/team/${this.matchInfo.teams.team1.teamId}?from=${this.matchId}`)">
                             
-                            <div class="mv__score">
+                            <div class="mv__score" :key="this.matchInfo.match.team1.score">
                                 <span class="g__gradientText blue">{{ this.matchInfo.match.team1.score }}</span>
                                 <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore > this.matchInfo.match.team2.overallScore"></v-icon>
                             </div>
@@ -304,13 +338,13 @@
                             <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
 
                             <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</span>
-                            <span class="mv__coachName">{{ this.matchInfo.teams.team1.coach.lastName }}</span>
+                            <span class="mv__coachName">{{ (this.matchInfo.teams.team1.coach != null) ? this.matchInfo.teams.team1.coach.lastName : "" }}</span>
 
                         </v-col>    
 
                         <v-col cols=6 class="mv__teamScore" @click="redirect(`/team/${this.matchInfo.teams.team2.teamId}?from=${this.matchId}`)">
 
-                            <div class="mv__score">
+                            <div class="mv__score" :key="this.matchInfo.match.team2.score">
                                 <span class="g__gradientText red">{{ this.matchInfo.match.team2.score }}</span>
                                 <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="this.matchInfo.match.team1.overallScore < this.matchInfo.match.team2.overallScore"></v-icon>
                             </div>
@@ -319,7 +353,7 @@
                             <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
 
                             <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</span>
-                            <span class="mv__coachName">{{ this.matchInfo.teams.team2.coach.lastName }}</span>
+                            <span class="mv__coachName">{{ (this.matchInfo.teams.team2.coach != null) ? this.matchInfo.teams.team2.coach.lastName : "" }}</span>
 
                         </v-col>
 
@@ -477,6 +511,10 @@ export default {
             connectionIssueDialog: false,
             teamSurveyDialog: false,
             playerInfoDialog: false,
+            hostRatingDialog: false,
+            hostRatingAlert: false,
+            hostRatingSubmitted: false,
+            hostRating: 0,
             overview: {
                 event: null,
                 stats: null
@@ -858,6 +896,7 @@ export default {
                     this.game.periodName = "";
                     this.game.gameSubTimer = "";
                     this.game.gameTimer = "Final Score";
+                    this.hostRatingDialog = true;
                 });
                 channel.bind('UpdateEvent', (data) => {
                     this.matchInfo.match.events = [];
@@ -886,6 +925,19 @@ export default {
                     this.calcEventTypes();
                 });
             }
+        },
+        async submitHostRating() {
+            if(this.hostRating > 0) {
+                var response = await this.$store.dispatch('user/submitHostRating', {
+                    hostId: this.matchInfo.owner.userID,
+                    matchId: this.matchId,
+                    rating: this.hostRating
+                });
+                if(response)
+                    this.hostRatingSubmitted = true;
+                else    
+                    this.hostRatingDialog = false;
+            } else { this.hostRatingAlert = true; }
         },
         copyLink() {
             navigator.clipboard.writeText(`https://alviva.live/${this.matchId}`);
