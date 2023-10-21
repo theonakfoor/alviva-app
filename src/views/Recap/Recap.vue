@@ -193,20 +193,21 @@ export default {
         }
     },
     async mounted() {
-        // Fetch list of all recaps - Done
-        this.recaps = await this.$store.dispatch('recap/listRecaps', {
-            offset: 0
-        });
+        await this.loadRecapList();
         this.targetIndex = this.recaps.results.findIndex(recap => recap.recapID == this.targetID);
-        // Fetch viewed cookie - Done
-        // Remove viewed recaps from recap results - TODO
-        console.log(this.viewed);
-        // Grab ID from URL and the next one - Done
-        // Pass to fetch API to load first two - Done
-        var initial = await this.$store.dispatch('recap/fetchRecaps', {
-            ids: [this.targetID, this.recaps.results[this.targetIndex+1].recapID]
-        });
-        this.recapStack.push(...initial.result);
+        var next = this.recaps.results[this.targetIndex+1];
+        if(next == undefined) {
+            var initial = await this.$store.dispatch('recap/fetchRecaps', {
+                ids: this.targetID
+            });
+            this.recapStack.push(...initial.result);
+            this.endReached = true;
+        } else {
+            var initial = await this.$store.dispatch('recap/fetchRecaps', {
+                ids: [this.targetID, next.recapID]
+            });
+            this.recapStack.push(...initial.result);
+        }
 
         setTimeout(() => { 
             this.eventBoxMaxHeight = `${Math.floor($(`#eventBox-${this.targetID}`).outerHeight())}px`;
@@ -219,7 +220,7 @@ export default {
             const main = document.getElementById("recap-container"), recaps = document.getElementsByClassName("recap__slide");
             main.addEventListener('scroll', (e) => {
                 var atSnappingPoint = e.target.scrollTop % e.target.offsetHeight === 0;
-                var timeOut = atSnappingPoint ? 0 : 150; 
+                var timeOut = atSnappingPoint ? 0 : 100; 
                 clearTimeout(e.target.scrollTimeout);
                 e.target.scrollTimeout = setTimeout(() => {                    
                     let pos = main.scrollTop;
@@ -238,9 +239,26 @@ export default {
         });
     },
     methods: {
+        async loadRecapList() {
+            var recaps = await this.$store.dispatch('recap/listRecaps', {
+                offset: 0
+            });
+            var viewedList = [];
+            if(this.viewed != null) {
+                this.viewed.forEach( (viewedID) => {
+                    var idx = recaps.results.findIndex(recap => recap.recapID == viewedID);
+                    if(idx >= 0) {
+                        var temp = recaps.results[idx];
+                        recaps.results.splice(idx, 1);
+                        viewedList.push(temp);
+                    }
+                });
+                viewedList.sort(function(a, b) { return b.startTime-a.startTime });
+                recaps.results.push(...viewedList);
+            }
+            this.recaps = recaps;
+        },
         async loadNext(index) {
-            // Locate argument ID (current on page)
-            // Grab next ID, load data and add to stack
             this.loadingNext = true;
             var next = this.recaps.results[this.targetIndex+(parseInt(index)+1)];
             if(next != undefined) {
@@ -249,7 +267,6 @@ export default {
                 });
                 this.recapStack.push(...result.result)
             } else {
-                // This is redirecting too early, need to only redirect if user swipes past the last result, not sure how to capture
                 this.endReached = true;
             }
             this.loadingNext = false;
@@ -285,11 +302,12 @@ export default {
             }
         },
         markViewed(recapId) {
-            console.log(this.viewed);
             var viewed = (this.viewed == null) ? [] : this.viewed;
-            viewed.push(recapId);
+            if(!viewed.includes(recapId))
+                viewed.push(recapId);
             this.$cookies.set('viewedRecaps', viewed, '30d');
             this.viewed = viewed;
+            console.log(this.viewed);
         },
         getPlayerInfo(team, id) {
             return team.players.find(p => ('playerId' in p) ? (p.playerId == id) : (p.userId == id));

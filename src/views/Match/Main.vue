@@ -118,9 +118,9 @@
 
             <!-- BEGIN Recaps -->
             <div>
-                <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; 17 unseen</span></h1>
+                <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; {{ this.recaps.results.length - this.viewed.length }} unseen</span></h1>
                 <div class="e__matchScroll">
-                    <div class="my-auto e__recap mr-5" v-for="recap in this.recaps.results">
+                    <div v-for="recap in this.recaps.results" :class="{'my-auto':true, 'e__recap':true, 'empty':(this.viewed.includes(recap.recapID)), 'mr-5':true}">
                         <img :src="recap.thumbImage" class="e__recapAvatar" @click="redirect(`/recap/${recap.recapID}`)">
                     </div>                    
                 </div>
@@ -826,6 +826,7 @@ export default {
             completedUserMatches: {},
             playerLeaderboard: {},
             recaps: {},
+            viewed: (this.$cookies.get('viewedRecaps') == null) ? [] : this.$cookies.get('viewedRecaps'),
             sortOption: "upcoming",
             matchesTab: "upcoming",
             playerLeaderOption: "Goals",
@@ -864,9 +865,7 @@ export default {
         Pusher.logToConsole = true;
         this.teams = await this.$store.dispatch('team/getAllTeams');
         await this.loadMatches();
-        this.recaps = await this.$store.dispatch('recap/listRecaps', {
-            offset: 0
-        });
+        await this.loadRecapList();
         this.initPusherConnection();
         this.loading = this.isLoading;
     },
@@ -883,6 +882,25 @@ export default {
         }
     },
     methods: {
+        async loadRecapList() {
+            var recaps = await this.$store.dispatch('recap/listRecaps', {
+                offset: 0
+            });
+            var viewedList = [];
+            if(this.viewed != null) {
+                this.viewed.forEach( (viewedID) => {
+                    var idx = recaps.results.findIndex(recap => recap.recapID == viewedID);
+                    if(idx >= 0) {
+                        var temp = recaps.results[idx];
+                        recaps.results.splice(idx, 1);
+                        viewedList.push(temp);
+                    }
+                });
+                viewedList.sort(function(a, b) { return b.startTime-a.startTime });
+                recaps.results.push(...viewedList);
+            }
+            this.recaps = recaps;
+        },
         async changeTabs(state, refresh=false) {
             if(state == 0 || state == 1) {
                 this.viewOption = 'matches';

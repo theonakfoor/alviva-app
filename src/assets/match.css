@@ -268,17 +268,18 @@ body,html {
 }
 
 .recap__container {
-    height: 100vh;
+    height: 90vh;
     align-items: center !important;
     scroll-snap-type: y mandatory !important;
     overflow-y: scroll !important;
+    overflow-x: hidden !important;
 }
 
 .recap__slide {
-    box-sizing: border-box;
-    height: 100vh !important;
+    height: 90vh !important;
     width: 100% !important;
-    scroll-snap-align: start !important;
+    scroll-snap-align: center !important;
+    scroll-snap-stop: always !important;
     font-size: 50px;
     padding: 15px;
     padding-top: 5px;
@@ -286,6 +287,7 @@ body,html {
     display: flex !important;
     flex-direction: column !important;
     position: relative;
+    -webkit-transform: translate3d(0,0,0) !important;
 }
 
 .recap__slide.loading {
@@ -586,7 +588,10 @@ body,html {
 
 .mv__teamScore {
     text-align: center !important;
+    -webkit-transform: translate3d(0,0,0) !important;
     padding: 5px !important;
+    outline: none !important;
+    border: 0 !important;
 }
 
 .g__gradientText.blue {
@@ -598,6 +603,8 @@ body,html {
     -moz-background-clip: text;
     -webkit-text-fill-color: transparent; 
     -moz-text-fill-color: transparent;
+    outline: none !important;
+    border: 0 !important;
 }
 
 .g__gradientText.red {
@@ -1559,10 +1566,12 @@ input[type=text] {
 @keyframes update {
     0% {
         opacity: 0;
+        -webkit-transform: translate3d(0,20px,0);
         transform: translate3d(0, 20px, 0);
     }
     100% {
         opacity: 1;
+        -webkit-transform: translate3d(0, 0px,0);
         transform: translate3d(0, 0px, 0);
     }
   }
@@ -1572,6 +1581,7 @@ input[type=text] {
     font-size: 50px !important; 
     color: black !important;
     font-weight: 600 !important;
+    -webkit-transform: translate3d(0,0,0) !important;
     animation: update 0.75s forwards !important;
 }
 
@@ -1580,6 +1590,7 @@ input[type=text] {
     font-family: 'Poppins' !important; 
     display: block !important; 
     font-size: 80px !important;
+    -webkit-transform: translate3d(0,0,0) !important; 
     animation: update 1.5s forwards !important;
 }
 
@@ -1588,12 +1599,16 @@ input[type=text] {
     font-family: 'Poppins' !important; 
     display: block !important; 
     font-size: 100px !important;
+    -webkit-transform: translate3d(0,0,0) !important;
     animation: update 1.5s forwards !important;
+    outline: none !important;
+    border: 0 !important;
 }
 
 .r__winnerDisplay {
     font-size: 50px !important; 
     max-width: 600px;
+    -webkit-transform: translate3d(0,0,0) !important;
     animation: update 1.5s forwards !important;
 }
 
