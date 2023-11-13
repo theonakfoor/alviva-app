@@ -17,7 +17,7 @@
         <div v-for="(recap, index) in this.recapStack">
 
             <!-- BEGIN Recap -->
-            <div class="recap__slide" :id="index">
+            <div v-for="(recap, index) in this.recapStack" class="recap__slide" :id="index">
                 
                 <!-- BEGIN Click Detection Overlay -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%">
@@ -37,7 +37,7 @@
                     <div class="d-flex justify-content-start my-auto">
                         <v-img :src="recap.ownerImage" class="g__matchAvatar my-auto"></v-img>
                         <div class="ml-6">
-                            <p class="e__matchLocation" style="margin: 0;"><strong>{{ recap.venueName }}</strong></p>
+                            <p class="e__matchLocation" style="margin: 0;"><strong>{{ recap.venueName }}</strong> <span v-if="recap.period < 4"><span class="f__live" style="font-size: 30px !important;">LIVE</span> <div class="spinner-grow text-danger mr-2"></div></span></p>
                             <p class="e__matchLocation" style="margin: 0;">{{ recap.venueNumber }} &bull; {{ getTime(recap) }}</p>
                         </div>
                     </div>
@@ -112,7 +112,7 @@
 
                         <div class="mv__timeline content gameStart" :id="`${event.eventID}content`" v-if="event.eventType == 'PENALTY_KICK_PERIOD_INITIATED'">
                             <span class="eventTitle dmSans">Match has entered <span class="poppins">Penalty Kicks</span></span>
-                            <span class="eventTime">{{ this.momentUnix(this.matchInfo.gameTime.startTime + (event.second*1e3)).format("h:mm A") }}</span>
+                            <span class="eventTime">{{ this.momentUnix(recap.startTime + (event.second*1e3)).format("h:mm A") }}</span>
                         </div>
 
                     </li>
@@ -121,8 +121,11 @@
                     <!-- BEGIN Winner Display -->
                     <div class="my-15" v-if="recap.display.length == recap.events.length">
                         <center>
-                            <p class="g__gradientText blue r__teamName r__winnerDisplay" v-if="recap.team1Score > recap.team2Score">{{ recap.team1.club.clubName }} {{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} wins!</p>
-                            <p class="g__gradientText red r__teamName r__winnerDisplay" v-if="recap.team1Score < recap.team2Score">{{ recap.team2.club.clubName }} {{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} wins!</p>
+                            <p class="g__gradientText blue r__teamName r__winnerDisplay" v-if="recap.team1Score > recap.team2Score && recap.period == 4">{{ recap.team1.club.clubName }} {{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} wins!</p>
+                            <p class="g__gradientText red r__teamName r__winnerDisplay" v-if="recap.team1Score < recap.team2Score && recap.period == 4">{{ recap.team2.club.clubName }} {{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} wins!</p>
+                            <p class="g__gradientText r__teamName r__winnerDisplay" v-if="recap.team1Score == recap.team2Score && recap.period == 4">Tie game</p>
+                            <button class="e__action block red mb-5" v-if="recap.period < 4" style="max-width: 700px !important; position: relative; z-index: 999 !important;" @click="redirect(`/match/${recap.recapID}`)">Open Live Match</button>
+
                             <p style="font-size: 40px;">Tap or swipe to view next recap</p>
                         </center>
                     </div>
@@ -265,7 +268,12 @@ export default {
                 var result = await this.$store.dispatch('recap/fetchRecaps', {
                     ids: next.recapID
                 });
-                this.recapStack.push(...result.result)
+
+                result.result.forEach( (recap) => {
+                    if(this.recapStack.find( stack => stack.recapID == recap.recapID) == undefined)
+                        this.recapStack.push(recap);
+                });
+
             } else {
                 this.endReached = true;
             }
@@ -287,7 +295,7 @@ export default {
             } else if(direction == 1) {
                 var next = recap.events[recap.display.length];
                 if(next == undefined) {
-                    this.markViewed(recap.recapID);
+                    this.markViewed(recap.recapID, recap.period);
                     $(`#${index+1}`)[0].scrollIntoView({behavior: 'smooth'});
                 } else {
                     if(next.score != null) {
@@ -301,9 +309,9 @@ export default {
                 }
             }
         },
-        markViewed(recapId) {
+        markViewed(recapId, period) {
             var viewed = (this.viewed == null) ? [] : this.viewed;
-            if(!viewed.includes(recapId))
+            if(!viewed.includes(recapId) && period == 4)
                 viewed.push(recapId);
             this.$cookies.set('viewedRecaps', viewed, '30d');
             this.viewed = viewed;

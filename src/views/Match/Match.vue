@@ -75,7 +75,7 @@
     <!-- BEGIN Delay Game Dialog -->
     <v-dialog v-model="this.delayGame.dialog" width="85%">
         <div class="m__dialog">
-            <h3 class="title">Delay Game</h3>
+            <h3 class="title">Update Kickoff Time</h3>
             <p class="subtitle">Choose a new kickoff time</p>
             <v-row class="mt-5">
                 <v-col cols="4" class="my-auto">
@@ -97,12 +97,48 @@
                     <button class="m__primary_button red" @click="this.delayGame.dialog = false">Cancel</button>
                 </v-col>
                 <v-col>
-                    <button class="m__primary_button" @click="changeGameTime(1)">Delay</button>
+                    <button class="m__primary_button" @click="updateStartTime(1)">Update</button>
                 </v-col>
             </v-row>
         </div>
     </v-dialog>
     <!-- END Delay Game Dialog -->
+
+    <!-- BEGIN Reset Game Dialog -->
+    <v-dialog v-model="this.resetGame.dialog" width="85%">
+        <div class="m__dialog">
+            <h3 class="title">Reset Match</h3>
+            <p class="subtitle">Choose a new kickoff time</p>
+            <p style="font-size: 30px"><strong>Select Date</strong></p>
+            <input type="date" v-model="this.resetGame.date" class="m__timeInput block" />
+            <p style="font-size: 30px" class="mt-5"><strong>Select Time</strong></p>
+            <v-row>
+                <v-col cols="4" class="my-auto">
+                    <input type="text" class="m__timeInput" placeholder="Hour" v-model="this.resetGame.hour" />
+                </v-col>
+                <v-col cols="4" class="my-auto">
+                    <input type="text" class="m__timeInput" placeholder="Minute" v-model="this.resetGame.minute" />
+                </v-col>
+                <v-col cols="4">
+                    <select class="m__ampm" v-model="this.resetGame.ampm">
+                        <option value="am">AM</option>
+                        <option value="pm">PM</option>
+                    </select>
+                </v-col>
+            </v-row>
+            <p class="error mt-5" v-if="this.resetGame.error">Please enter all required fields</p>
+            <p class="error mt-5" v-if="this.resetGame.valid">Please enter a valid time</p>
+            <v-row class="mt-10">
+                <v-col cols="6">
+                    <button class="m__primary_button red" @click="this.resetGame.dialog = false">Cancel</button>
+                </v-col>
+                <v-col>
+                    <button class="m__primary_button" @click="resetMatch()">Reset</button>
+                </v-col>
+            </v-row>
+        </div>
+    </v-dialog>
+    <!-- END Reset Game Dialog -->
     
     <!-- BEGIN Confirmation Dialog -->
     <v-dialog v-model="this.confirm.dialog" width="80%">
@@ -402,6 +438,41 @@
     </v-dialog>
     <!-- END Edit Event Dialog -->
 
+    <!-- BEGIN Time Confirmation Dialog -->
+    <v-dialog v-model="this.timeConfirmationDialog" width="85%">
+        <div class="m__dialog">
+            <h3 class="title">Confirm Game Time</h3>
+            <p class="subtitle">Verify details are correct</p>
+
+            <v-row class="my-10">
+                <v-col cols="6">
+                    <center>
+                        <p style="font-size: 35px">Half Length</p>
+                        <h1 class="time" style="font-size: 70px"><strong>{{ getTimeValue('half') }}</strong></h1>
+                        <p class="label" style="font-size: 40px;"><strong>min</strong></p>
+                    </center>
+                </v-col>
+                <v-col cols="6">
+                    <center>
+                        <p style="font-size: 35px">Halftime Length</p>
+                        <h1 class="time" style="font-size: 70px"><strong>{{ getTimeValue('halftime') }}</strong></h1>
+                        <p class="label" style="font-size: 40px;"><strong>min</strong></p>
+                    </center>
+                </v-col>
+            </v-row>
+            
+            <v-row>
+                <v-col cols="6">
+                    <button class="m__primary_button red" @click="this.timeConfirmationDialog = false">Cancel</button>
+                </v-col>
+                <v-col>
+                    <button class="m__primary_button" @click="(this.matchInfo.state < 3) ? step() : updateSettings()">Confirm</button>
+                </v-col>
+            </v-row>
+        </div>
+    </v-dialog>
+    <!-- END Time Confirmation Dialog -->
+
     <!-- BEGIN Main Container -->
     <div class="m__container" v-if="!this.loading && (this.matchInfo != false)">
 
@@ -413,7 +484,7 @@
 
                 <div class="d-flex justify-content-between mb-8" style="width: 100%;">
                     <div class="my-auto">
-                        <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
+                        <v-img :src="logo" @click="redirect('/')" width="275"></v-img>
                     </div>
                     <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? redirect('/?t=myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
@@ -471,6 +542,29 @@
             </div>
         </div>
         <!-- END Nav Top -->
+
+        <!-- BEGIN Nav Controls -->
+        <div class="m__mainControls">
+            <v-row class="px-10">
+                <v-col cols="7" class="my-auto d-flex" v-if="this.matchInfo.state != 3">
+                    <v-chip class="m__labelChip pa-7 mr-4">Next</v-chip>
+                    <span class="m__instruction">{{ (this.matchInfo.state == 0) ? 'Check in Team 2' : (this.matchInfo.state == 1) ? 'Configure settings' : 'Enter events' }}</span>
+                </v-col>
+                <v-col cols="5" v-if="this.matchInfo.state != 3">
+                    <button class="m__primary_button" @click="step()">Continue</button>
+                </v-col>
+                <v-col cols="2" v-if="this.matchInfo.state == 3">
+                    <button class="btn btn-light" @click="this.toggleSettings = !this.toggleSettings; this.toggleEvents = false;"><v-icon class="m__settingsIcon">{{ (this.toggleSettings) ? 'mdi-close' : 'mdi-cog' }}</v-icon></button>
+                </v-col>
+                <v-col :cols="(this.finishGame) ? 5 : 10" v-if="this.matchInfo.state == 3">
+                    <button class="btn btn-light" @click="this.toggleEvents = !this.toggleEvents; this.toggleSettings = false;">{{ (this.toggleEvents) ? 'Controls' : 'Events' }}</button>
+                </v-col>
+                <v-col cols="5" v-if="this.matchInfo.state == 3 && this.finishGame">
+                    <button class="m__primary_button" @click="openConfirmation(4)" :disabled="!this.finishGame">Finish Game</button>
+                </v-col>
+            </v-row>
+        </div>
+        <!-- END Nav Controls -->
 
         <!-- BEGIN Team Check-in -->
         <div class="m__content step teamCheckIn active pa-8 pt-10" v-if="this.matchInfo.state == 0 || this.matchInfo.state == 1" id="teamCheckIn">
@@ -532,6 +626,14 @@
                     </v-row>
                 </div>
             </div>
+
+            <center>
+                <div class="e__footerBox">
+                    <v-img :src="logoGray" width="250" class="mb-3"></v-img>
+                    <p class=e__footerText>&copy; {{ new Date().getFullYear() }} Alviva Technologies, LLC.</p>
+                </div>
+            </center>
+
         </div>
         <!-- END Team Check-in -->
 
@@ -539,83 +641,106 @@
         <div :class="{'m__content':true, 'step':true, 'gameSettings':true, 'active':(this.matchInfo.state == 2 || this.toggleSettings), 'pa-10':true, 'pt-10':true}" v-if="(this.matchInfo.state == 2 || this.toggleSettings) && !this.toggleEvents">
             <h1 class="g__label ms mt-0">Match Settings</h1>
             
-            <p class="g__label mt-8">Half Length</p>
-            <v-row class="mt-3">
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">30</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halfLength" class="mt-2" value="1800" :checked="this.matchInfo.gameTime.halfLength == 1800" />
-                    </label>
+            <div v-if="this.matchInfo.gameTime.period < 2">
+                <p class="g__label mt-3">Half Length</p>
+                <v-row class="mt-3">
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">30</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halfLength" class="mt-2" value="1800" :checked="this.matchInfo.gameTime.halfLength == 1800" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">35</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halfLength" class="mt-2" value="2100" :checked="this.matchInfo.gameTime.halfLength == 2100" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">40</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halfLength" class="mt-2" value="2400" :checked="this.matchInfo.gameTime.halfLength == 2400" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">45</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halfLength" class="mt-2" value="2700" :checked="this.matchInfo.gameTime.halfLength == 2700" />
+                        </label>
+                    </v-col>
+                </v-row>
+                <label class="m__timeopt custom d-flex mt-5">
+                    <input type="radio" name="halfLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halfLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halfLength)" />
+                    <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalfLength" :value="(this.matchInfo.gameTime.halfLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halfLength)) ? this.matchInfo.gameTime.halfLength/60 : null"/>
+                </label>
+
+                <p class="g__alert mt-8" id="halfLengthAlert"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please select a value for half length.</p>
+                <p class="g__alert mt-8" id="halfLengthAlertCustom"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please enter a valid numerical value for half length.</p>
+
+                <p class="g__label mt-8">Halftime Length</p>
+                <v-row class="mt-3">
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">5</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halftimeLength" class="mt-2" value="300" :checked="this.matchInfo.gameTime.halftimeLength == 300" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">10</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halftimeLength" class="mt-2" value="600" :checked="this.matchInfo.gameTime.halftimeLength == 600" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">15</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halftimeLength" class="mt-2" value="900" :checked="this.matchInfo.gameTime.halftimeLength == 900" />
+                        </label>
+                    </v-col>
+                    <v-col cols="3">
+                        <label class="m__timeopt">
+                            <h1 class="time">20</h1>
+                            <p class="label">min</p>
+                            <input type="radio" name="halftimeLength" class="mt-2" value="1200" :checked="this.matchInfo.gameTime.halftimeLength == 1200" />
+                        </label>
+                    </v-col>
+                </v-row>
+                <label class="m__timeopt custom d-flex mt-5">
+                    <input type="radio" name="halftimeLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)" />
+                    <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalftimeLength" :value="(this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)) ? this.matchInfo.gameTime.halftimeLength/60 : null"/>
+                </label>
+
+                <p class="g__alert mt-8" id="halftimeLengthAlert"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please select a value for halftime length.</p>
+                <p class="g__alert mt-8" id="halftimeLengthAlertCustom"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please enter a valid numerical value for halftime length.</p>
+
+                <button class="e__action block mt-12" @click="updateSettings()" v-if="this.matchInfo.state == 3">Update Settings</button>
+            </div>
+
+            <v-row class="mt-1" v-if="this.matchInfo.gameTime.period < 2">
+                <v-col cols="6">
+                    <button class="e__action block gray mt-5" @click="this.delayGame.dialog = true" v-if="this.matchInfo.state == 3">Update Kickoff</button>
                 </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">35</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halfLength" class="mt-2" value="2100" :checked="this.matchInfo.gameTime.halfLength == 2100" />
-                    </label>
-                </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">40</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halfLength" class="mt-2" value="2400" :checked="this.matchInfo.gameTime.halfLength == 2400" />
-                    </label>
-                </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">45</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halfLength" class="mt-2" value="2700" :checked="this.matchInfo.gameTime.halfLength == 2700" />
-                    </label>
+                <v-col cols="6">
+                    <button class="e__action block red mt-5" @click="this.resetGame.dialog = true" v-if="this.matchInfo.state == 3">Reset Match</button>
                 </v-col>
             </v-row>
-            <label class="m__timeopt custom d-flex mt-5">
-                <input type="radio" name="halfLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halfLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halfLength)" />
-                <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalfLength" :value="(this.matchInfo.gameTime.halfLength != null && ![2700, 2400, 2100, 1800].includes(this.matchInfo.gameTime.halfLength)) ? this.matchInfo.gameTime.halfLength/60 : ''"/>
-            </label>
 
-            <p class="g__alert mt-8" id="halfLengthAlert"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please select a value for half length.</p>
-            <p class="g__alert mt-8" id="halfLengthAlertCustom"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please enter a valid numerical value for half length.</p>
+            <button class="e__action block red mt-5" @click="this.resetGame.dialog = true" v-if="this.matchInfo.gameTime.period >= 2">Reset Match</button>
 
-            <p class="g__label mt-8">Halftime Length</p>
-            <v-row class="mt-3">
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">5</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halftimeLength" class="mt-2" value="300" :checked="this.matchInfo.gameTime.halftimeLength == 300" />
-                    </label>
-                </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">10</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halftimeLength" class="mt-2" value="600" :checked="this.matchInfo.gameTime.halftimeLength == 600" />
-                    </label>
-                </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">15</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halftimeLength" class="mt-2" value="900" :checked="this.matchInfo.gameTime.halftimeLength == 900" />
-                    </label>
-                </v-col>
-                <v-col cols="3">
-                    <label class="m__timeopt">
-                        <h1 class="time">20</h1>
-                        <p class="label">min</p>
-                        <input type="radio" name="halftimeLength" class="mt-2" value="1200" :checked="this.matchInfo.gameTime.halftimeLength == 1200" />
-                    </label>
-                </v-col>
-            </v-row>
-            <label class="m__timeopt custom d-flex mt-5">
-                <input type="radio" name="halftimeLength" class="my-auto" value="custom" :checked="this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)" />
-                <input type="text" class="ml-5" placeholder="Custom Length (minutes)" id="customHalftimeLength" :value="(this.matchInfo.gameTime.halftimeLength != null && ![300, 600, 900, 1200].includes(this.matchInfo.gameTime.halftimeLength)) ? this.matchInfo.gameTime.halftimeLength/60 : ''"/>
-            </label>
+            <center>
+                <div class="e__footerBox">
+                    <v-img :src="logoGray" width="250" class="mb-3"></v-img>
+                    <p class=e__footerText>&copy; {{ new Date().getFullYear() }} Alviva Technologies, LLC.</p>
+                </div>
+            </center>
 
-            <p class="g__alert mt-8" id="halftimeLengthAlert"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please select a value for halftime length.</p>
-            <p class="g__alert mt-8" id="halftimeLengthAlertCustom"><v-chip color="red" class="g__alertChip mr-2">Heads Up</v-chip> Please enter a valid numerical value for halftime length.</p>
         </div>
         <!-- END Match Settings -->
 
@@ -681,7 +806,7 @@
             <!-- END Game Alert Banenr -->
 
             <!-- BEGIN Controls -->
-            <div class="m__controls pa-8 pt-2">
+            <div class="m__controls pa-8">
                 <v-row class="mb-5">
                     <v-col cols="6">
                         <button class="m__goalButton blue" @click="openGoal(0)">
@@ -803,29 +928,6 @@
             </ul>
         </div>
         <!-- END Event View -->
-
-        <!-- BEGIN Bottom Bar Controls -->
-        <div class="m__mainControls">
-            <v-row class="px-10">
-                <v-col cols="7" class="my-auto d-flex" v-if="this.matchInfo.state != 3">
-                    <v-chip class="m__labelChip pa-7 mr-4">Next</v-chip>
-                    <span class="m__instruction">{{ (this.matchInfo.state == 0) ? 'Check in Team 2' : (this.matchInfo.state == 1) ? 'Configure settings' : 'Enter events' }}</span>
-                </v-col>
-                <v-col cols="5" v-if="this.matchInfo.state != 3">
-                    <button class="m__primary_button" @click="step()">Continue</button>
-                </v-col>
-                <v-col cols="2" v-if="this.matchInfo.state == 3 && false">
-                    <button class="btn btn-light" @click="this.toggleSettings = !this.toggleSettings; this.toggleEvents = false;"><v-icon class="m__settingsIcon">{{ (this.toggleSettings) ? 'mdi-close' : 'mdi-cog' }}</v-icon></button>
-                </v-col>
-                <v-col :cols="(this.finishGame) ? 6 : 12" v-if="this.matchInfo.state == 3">
-                    <button class="btn btn-light" @click="this.toggleEvents = !this.toggleEvents; this.toggleSettings = false;">{{ (this.toggleEvents) ? 'Controls' : 'Events' }}</button>
-                </v-col>
-                <v-col cols="6" v-if="this.matchInfo.state == 3 && this.finishGame">
-                    <button class="m__primary_button" @click="openConfirmation(4)" :disabled="!this.finishGame">Finish Game</button>
-                </v-col>
-            </v-row>
-        </div>
-        <!-- END Bottom Bar Controsl -->
     
     </div>
     <!-- END Main Container -->
@@ -833,7 +935,7 @@
     <div class="g__topGradient" v-if="!this.loading && (this.matchInfo == false)"></div>
     <div class="m__container" style="align-items: center !important; justify-content: center !important;" v-if="!this.loading && (this.matchInfo == false)">
             <center>
-                <v-img :src="logo" @click="redirect('/')" width="500"></v-img>
+                <v-img :src="logo" @click="redirect('/')" width="275"></v-img>
                 <div style="max-width: 800px; font-size: 54px;">
                     <v-icon icon="mdi-badge-account" style="font-size: 120px" color="red" class="my-15"></v-icon> <br>
                     <strong>Unauthorized</strong> <br>
@@ -920,6 +1022,18 @@ export default {
                 minute: "",
                 ampm: "am"
             },
+            resetGame: {
+                dialog: false,
+                error: false,
+                valid: false,
+                date: null,
+                hour: "",
+                minute: "",
+                ampm: "am"
+            },
+            selectedHalfLength: null,
+            selectedHalftimeLength: null,
+            timeConfirmationDialog: false,
             deleteEventId: null,
             toggleSettings: false,
             toggleEvents: false,
@@ -956,7 +1070,7 @@ export default {
         async loadMatchData() {
             this.matchInfo = await this.$store.dispatch('match/getScorekeeperMatchById', {
                 matchId: this.matchId,
-                accessToken: await this.$auth0.getAccessTokenSilently()
+                //accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async init() {
@@ -1004,7 +1118,12 @@ export default {
                     }
                     break;
                 case 2:
-                    if(this.validateSettings() && await this.processSettings()) {
+                    if(this.validateSettings() && !this.timeConfirmationDialog) {
+                        this.selectedHalfLength = ($('input[name="halfLength"]:checked').val() == 'custom') ? parseInt($("#customHalfLength").val())*60 : parseInt($('input[name="halfLength"]:checked').val());
+                        this.selectedHalftimeLength = ($('input[name="halftimeLength"]:checked').val() == 'custom') ? parseInt($("#customHalftimeLength").val())*60 : parseInt($('input[name="halftimeLength"]:checked').val());
+                        this.timeConfirmationDialog = true;
+                    } else if(await this.processSettings()) {
+                        this.timeConfirmationDialog = false;
                         await this.loadMatchData();
                         this.matchInfo.state = 3;
                         if(now > start)
@@ -1024,16 +1143,39 @@ export default {
                         attendanceStatus: value
                     }
                 }),
-                accessToken: await this.$auth0.getAccessTokenSilently()
+                //accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async processSettings() {
             return await this.$store.dispatch('match/updateMatchById', {
                 matchId: this.matchId,
-                halfLength: ($('input[name="halfLength"]:checked').val() == 'custom') ? parseInt($("#customHalfLength").val())*60 : parseInt($('input[name="halfLength"]:checked').val()),
-                halftimeLength: ($('input[name="halftimeLength"]:checked').val() == 'custom') ? parseInt($("#customHalftimeLength").val())*60 : parseInt($('input[name="halftimeLength"]:checked').val()),
+                halfLength: this.selectedHalfLength,
+                halftimeLength: this.selectedHalftimeLength,
                 state: 3,
-                accessToken: await this.$auth0.getAccessTokenSilently()
+                //accessToken: await this.$auth0.getAccessTokenSilently()
+            });
+        },
+        async processResetMatch() {
+            var newTime = new Date(`${this.resetGame.date}`);
+
+            if( (!isNaN(this.resetGame.hour) && (parseInt(this.resetGame.hour) > 0 && parseInt(this.resetGame.hour) <= 12)) && (!isNaN(this.resetGame.minute) && (parseInt(this.resetGame.minute) >= 0 && parseInt(this.resetGame.minute) < 60)) ) {
+                var hour = parseInt(this.resetGame.hour);
+                var minute = parseInt(this.resetGame.minute);
+                if(this.resetGame.ampm == "pm" && hour != 12)
+                    hour += 12
+                if(this.resetGame.ampm == "am" && hour == 12)
+                    hour = 0
+                newTime.setHours(hour, minute, 0, 0);
+                this.resetGame.valid = false;
+            } else { 
+                this.resetGame.valid = true;
+                return false;
+            }
+
+            return await this.$store.dispatch('match/resetMatchById', {
+                matchId: this.matchId,
+                startTime: newTime.getTime()+86700000,
+                //accessToken: await this.$auth0.getAccessTokenSilently()
             });
         },
         async changePeriod(state) {
@@ -1048,7 +1190,7 @@ export default {
                         matchId: this.matchId,
                         firstHalfLength: second,
                         period: 1,
-                        accessToken: await this.$auth0.getAccessTokenSilently()
+                        //accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 1;
                     this.inHalftime = true;
@@ -1061,7 +1203,7 @@ export default {
                         matchId: this.matchId,
                         actualHalftimeLength: second - this.matchInfo.gameTime.firstHalfLength,
                         period: 2,
-                        accessToken: await this.$auth0.getAccessTokenSilently()
+                        //accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 2;
                     break;
@@ -1074,7 +1216,7 @@ export default {
                         period: 3,
                         second: second,
                         endTime: Date.now(),
-                        accessToken: await this.$auth0.getAccessTokenSilently()
+                        //accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.matchInfo.gameTime.period = 3;
                     this.matchInfo.match.events.push({
@@ -1089,7 +1231,7 @@ export default {
                     var body = {
                         matchId: this.matchId,
                         period: 4,
-                        accessToken: await this.$auth0.getAccessTokenSilently()
+                        //accessToken: await this.$auth0.getAccessTokenSilently()
                     };
                     if(this.matchInfo.gameTime.period == 2) {
                         this.matchInfo.gameTime.secondHalfLength = second - (this.matchInfo.gameTime.firstHalfLength + this.matchInfo.gameTime.actualHalftimeLength);
@@ -1107,7 +1249,7 @@ export default {
         async confirmOption() {
             switch(this.confirm.state) {
                 case 0:
-                    await this.changeGameTime(0);
+                    await this.updateStartTime(0);
                     break;
                 case 1:
                     await this.changePeriod(0);
@@ -1140,7 +1282,7 @@ export default {
             };
             var response = await this.$store.dispatch('match/addMatchEvent', {
                 matchId: this.matchId,
-                accessToken: await this.$auth0.getAccessTokenSilently(),
+                //accessToken: await this.$auth0.getAccessTokenSilently(),
                 ...info
             });
             if(response != false) {
@@ -1190,7 +1332,7 @@ export default {
             };
             var response = await this.$store.dispatch('match/addMatchEvent', {
                 matchId: this.matchId,
-                accessToken: await this.$auth0.getAccessTokenSilently(),
+                //accessToken: await this.$auth0.getAccessTokenSilently(),
                 ...info
             });
             if(response != false) {
@@ -1210,7 +1352,7 @@ export default {
             var response = await this.$store.dispatch('match/updateMatchEvent', {
                 matchId: this.matchId,
                 eventId: this.editEvent.eventId,
-                accessToken: await this.$auth0.getAccessTokenSilently(),
+                //accessToken: await this.$auth0.getAccessTokenSilently(),
                 team: this.editEvent.team,
                 eventType: (['PENALTY_KICK', 'OWN_GOAL', 'HEADER_GOAL'].includes(this.editEvent.goalType)) ? this.editEvent.goalType : this.editEvent.type,
                 playerId: this.editEvent.player,
@@ -1225,13 +1367,13 @@ export default {
             var response = await this.$store.dispatch('match/deleteMatchEvent', {
                 matchId: this.matchId,
                 eventId: this.deleteEventId,
-                accessToken: await this.$auth0.getAccessTokenSilently()
+                //accessToken: await this.$auth0.getAccessTokenSilently()
             });
             if(response != false) {
                 location.reload();
             } else { alert("Error deleting event. Please refresh the page and try again."); }
         },
-        async changeGameTime(type) {
+        async updateStartTime(type) {
             
             var newTime = new Date();
 
@@ -1254,9 +1396,25 @@ export default {
             if(await this.$store.dispatch('match/updateMatchById', {
                 matchId: this.matchId,
                 startTime: newTime.getTime(),
-                accessToken: await this.$auth0.getAccessTokenSilently()
+                //accessToken: await this.$auth0.getAccessTokenSilently()
             })) {
                 location.reload();
+            }
+        },
+        async updateSettings() {
+            if(this.validateSettings() && !this.timeConfirmationDialog) {
+                this.selectedHalfLength = ($('input[name="halfLength"]:checked').val() == 'custom') ? parseInt($("#customHalfLength").val())*60 : parseInt($('input[name="halfLength"]:checked').val());
+                this.selectedHalftimeLength = ($('input[name="halftimeLength"]:checked').val() == 'custom') ? parseInt($("#customHalftimeLength").val())*60 : parseInt($('input[name="halftimeLength"]:checked').val());
+                this.timeConfirmationDialog = true;
+            } else if(await this.processSettings()) {
+                location.reload();
+            } 
+        },
+        async resetMatch() {
+            if(this.validateResetMatch() && this.processResetMatch()) {
+               setTimeout(() => {
+                location.reload();
+               }, 500);
             }
         },
         validateAttendance() {
@@ -1278,7 +1436,7 @@ export default {
                 });
                 $("#halfLengthAlert").addClass("flagged");
             } else {
-                if($('input[name="halfLength"]:checked').val() == 'custom' && isNaN($("#customHalfLength").val())) { $("#halfLengthAlertCustom").addClass("flagged"); } else { $("#halfLengthAlertCustom").removeClass("flagged"); }
+                if($('input[name="halfLength"]:checked').val() == 'custom' && (isNaN($("#customHalfLength").val()) || $("#customHalfLength").val() == null || $("#customHalfLength").val() == "")) { $("#halfLengthAlertCustom").addClass("flagged"); } else { $("#halfLengthAlertCustom").removeClass("flagged"); }
                 $('[name="halfLength"]').each(function() {
                     $(this).parent().removeClass("flagged");
                 });
@@ -1290,13 +1448,17 @@ export default {
                 });
                 $("#halftimeLengthAlert").addClass("flagged");
             } else {
-                if($('input[name="halftimeLength"]:checked').val() == 'custom' && isNaN($("#customHalftimeLength").val())) { $("#halftimeLengthAlertCustom").addClass("flagged"); } else { $("#halftimeLengthAlertCustom").removeClass("flagged"); }
+                if($('input[name="halftimeLength"]:checked').val() == 'custom' && (isNaN($("#customHalftimeLength").val()) || $("#customHalftimeLength").val() == null || $("#customHalftimeLength").val() == "")) { $("#halftimeLengthAlertCustom").addClass("flagged"); } else { $("#halftimeLengthAlertCustom").removeClass("flagged"); }
                 $('[name="halftimeLength"]').each(function() {
                     $(this).parent().removeClass("flagged");
                 });
                 $("#halftimeLengthAlert").removeClass("flagged");
             }
-            return (($('input[name="halfLength"]:checked').length != 0 && (($('input[name="halfLength"]:checked').val() == 'custom') ? !isNaN($("#customHalfLength").val()) : true)) && ($('input[name="halftimeLength"]:checked').length != 0 && (($('input[name="halftimeLength"]:checked').val() == 'custom') ? !isNaN($("#customHalftimeLength").val()) : true)));
+            return (($('input[name="halfLength"]:checked').length != 0 && (($('input[name="halfLength"]:checked').val() == 'custom') ? !(isNaN($("#customHalfLength").val()) || $("#customHalfLength").val() == null || $("#customHalfLength").val() == "") : true)) && ($('input[name="halftimeLength"]:checked').length != 0 && (($('input[name="halftimeLength"]:checked').val() == 'custom') ? !(isNaN($("#customHalftimeLength").val()) || $("#customHalftimeLength").val() == null || $("#customHalftimeLength").val() == "") : true)));
+        },
+        validateResetMatch() {
+            this.resetGame.error = (this.resetGame.date == null || this.resetGame.hour == "" || this.resetGame.minute == "" || this.resetGame.ampm == null);
+            return (this.resetGame.date != null && this.resetGame.hour != "" && this.resetGame.minute != "" && this.resetGame.ampm != null);
         },
         initGame() {
             const now = new Date();
@@ -1568,6 +1730,13 @@ export default {
         },
         markAll() {
             this.currentTeam.players.forEach((player) => { this.checkIn.teamAttendance[player.playerId.toString()] = "present"; });
+        },
+        getTimeValue(type) {
+            if(type == 'half') {
+                return ($('input[name="halfLength"]:checked').val() == 'custom') ? parseInt($("#customHalfLength").val()) : parseInt($('input[name="halfLength"]:checked').val())/60; 
+            } else {
+                return ($('input[name="halftimeLength"]:checked').val() == 'custom') ? parseInt($("#customHalftimeLength").val()) : parseInt($('input[name="halftimeLength"]:checked').val())/60;
+            }
         },
         getTeamName(team) {
             return `${team.club.clubName} ${team.league.leagueName} ${team.gender}${team.ageDivision.toString().substr(2)}`;

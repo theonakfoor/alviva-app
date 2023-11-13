@@ -22,7 +22,7 @@
             <div class="g__navHead">
                 <div class="d-flex justify-content-between" style="width: 100%;">
                     <div class="my-auto">
-                        <v-img :src="logo" width="420"></v-img>
+                        <v-img :src="logo" width="275"></v-img>
                     </div>
                     <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfile" class="g__userAvatar avatar mr-3"></v-img>
@@ -32,43 +32,38 @@
             </div>
             <!-- END Global Navigation -->
 
+            <!-- BEGIN Nav Pills -->
+            <div class="d-flex justify-content-between" style="padding: 25px; padding-top: 0px;">
+                <div>
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'matches'), 'mt-5':false}" @click="changeView('matches')" tonal color="#6847ED">Matches</v-chip> 
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'leader'), 'mt-5':false, 'ml-5':true}" @click="changeView('leader')" tonal color="#6847ED">Leaderboards</v-chip>
+                    <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'teams'), 'mt-5':false, 'ml-5':true}" @click="changeView('teams')" tonal color="#6847ED">Teams</v-chip>
+                </div>
+                <v-icon :icon="(!this.showMenu) ? 'mdi-menu' : 'mdi-close'" style="font-size: 50px" class="my-auto" @click="this.showMenu = !this.showMenu"></v-icon>
+            </div>
+            <!-- END Nav Pills -->
+
+            <!-- BEGIN User Menu -->
+            <div :class="{'e__section':true, 'e__userMenu':true, 'active':(this.showMenu)}" v-if="this.showMenu">
+                <!-- TODO: Possibly add extra pills here if other navigation items are needed -->
+                <div class="e__bubble">
+                    <div class="d-flex justify-content-between">
+                        <h3 style="font-size: 40px; font-weight: 900;" class="my-auto">Welcome{{ this.isAuthenticated ? `, ${this.user.given_name} ${this.user.family_name}!` : "!" }}</h3>
+                        <a style="font-size: 35px !important;" class="my-auto" @click="logout()" v-if="this.isAuthenticated">Sign Out</a>
+                    </div>
+                    <v-row class="mt-3">
+                        <v-col cols="12">
+                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches'); this.showMenu = false;">
+                                <v-icon icon="mdi-soccer"></v-icon> My Matches
+                            </div>
+                        </v-col>
+                    </v-row>
+                </div>
+            </div>
+            <!-- END User Menu -->
+
         </div>
         <!-- END Nav Top -->
-
-        <!-- BEGIN Nav Pills -->
-        <div class="d-flex justify-content-between" style="padding: 25px; padding-top: 0px;">
-            <div>
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'matches'), 'mt-5':false}" @click="changeView('matches')" tonal color="#6847ED">Matches</v-chip> 
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'leader'), 'mt-5':false, 'ml-5':true}" @click="changeView('leader')" tonal color="#6847ED">Leaderboards</v-chip>
-                <v-chip size="x-large" :class="{'g__navChip':true, 'active':(this.viewOption == 'teams'), 'mt-5':false, 'ml-5':true}" @click="changeView('teams')" tonal color="#6847ED">Teams</v-chip>
-            </div>
-            <v-icon :icon="(!this.showMenu) ? 'mdi-menu' : 'mdi-close'" style="font-size: 50px" class="my-auto" @click="this.showMenu = !this.showMenu"></v-icon>
-        </div>
-        <!-- END Nav Pills -->
-
-        <!-- BEGIN User Menu -->
-        <div :class="{'e__section':true, 'e__userMenu':true, 'active':(this.showMenu)}" v-if="this.showMenu">
-            <!-- TODO: Possibly add extra pills here if other navigation items are needed -->
-            <div class="e__bubble">
-                <div class="d-flex justify-content-between">
-                    <h3 style="font-size: 40px; font-weight: 900;" class="my-auto">Welcome{{ this.isAuthenticated ? `, ${this.user.given_name} ${this.user.family_name}!` : "!" }}</h3>
-                    <a style="font-size: 35px !important;" class="my-auto" @click="logout()" v-if="this.isAuthenticated">Sign Out</a>
-                </div>
-                <v-row class="mt-3">
-                    <v-col cols="6">
-                        <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'account')}" @click="changeView('account')">
-                            <v-icon icon="mdi-account-supervisor"></v-icon> My Account
-                        </div>
-                    </v-col>
-                    <v-col cols="6">
-                        <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches'); this.showMenu = false;">
-                            <v-icon icon="mdi-soccer"></v-icon> My Matches
-                        </div>
-                    </v-col>
-                </v-row>
-            </div>
-        </div>
-        <!-- END User Menu -->
         
         <!-- BEGIN Matches Section -->
         <div :class="{'e__section':true, 'active':(this.viewOption == 'matches')}" v-if="this.viewOption == 'matches'">
@@ -120,7 +115,7 @@
             <div>
                 <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; {{ this.recaps.results.length - this.viewed.length }} unseen</span></h1>
                 <div class="e__matchScroll">
-                    <div v-for="recap in this.recaps.results" :class="{'my-auto':true, 'e__recap':true, 'empty':(this.viewed.includes(recap.recapID)), 'mr-5':true}">
+                    <div v-for="recap in this.recaps.results" :class="{'my-auto':true, 'e__recap':true, 'live': (recap.period < 4), 'empty':(this.viewed.includes(recap.recapID)), 'mr-5':true}">
                         <img :src="recap.thumbImage" class="e__recapAvatar" @click="redirect(`/recap/${recap.recapID}`)">
                     </div>                    
                 </div>
@@ -270,7 +265,7 @@
                                     <v-icon class="e__dots my-auto" icon="mdi-dots-vertical" v-bind="props"></v-icon>
                                 </template>
                                 <div class="e__matchMenu">
-                                    <div class="d-flex justify-content-between" @click="copyLink(match.matchID)">
+                                    <div class="d-flex justify-content-between" @click="copyLink(`https://alviva.live/${match.matchID}`)">
                                         <span>Copy Shareable Link</span>
                                         <v-icon icon="mdi-link-variant" class="mr-2" color="#AC97FF"></v-icon>
                                     </div>
@@ -344,9 +339,9 @@
                     </template>
 
                     <template v-slot:item="{ props, item }">
-                    <div class="s__option" v-bind="props">
-                        <h2>{{item.raw.option}}</h2>
-                    </div>
+                        <div class="s__option" v-bind="props">
+                            <h2>{{item.raw.option}}</h2>
+                        </div>
                     </template>
 
                 </v-autocomplete>
@@ -414,6 +409,61 @@
         </div>
         <!-- END Leaderboard Section -->
 
+        <!-- BEGIN Teams Section -->
+        <div :class="{'e__section':true, 'active':(this.viewOption == 'teams')}" v-if="this.viewOption == 'teams'">
+
+            <div v-for="team in this.teams.results" class="e__bubble d-flex justify-content-start mb-7" @click="redirect(`/team/${team.teamID}`)">
+
+                <v-row>
+                    <v-col cols="9" class="d-flex justify-content-start">
+                        <img :src="team.clubImage" class="g__avatar my-auto" />
+                        <div class="ml-7 my-auto">
+                            <h1><strong>{{ team.teamName }}</strong></h1>
+                            <p style="font-size: 35px; margin: 0;">{{ team.coach }}</p>
+                        </div>
+                    </v-col>
+                    <v-col cols="3" class="my-auto m__playerThumb_number">
+                        <center>
+                            <h3 style="font-size: 45px; margin: 0;"><strong>{{ team.playerCount }}</strong></h3>
+                            <p style="margin: 0; font-size: 25px">players</p>
+                        </center>
+                    </v-col>
+                </v-row>
+
+            </div>
+
+            <!-- BEGIN Indicators -->
+            <div class="e__center">
+                    
+                <!-- BEGIN List Loading -->
+                <v-progress-circular
+                    size=75
+                    color="primary"
+                    class="e__centered mt-5"
+                    indeterminate
+                    v-if="Object.keys(this.teams).length == 0"
+                ></v-progress-circular>
+                <!-- END List Loading -->
+
+                <!-- BEGIN No Results -->
+                <div class="e__centered e__noResult myMatches" v-if="Object.keys(this.teams).length > 0 && this.teams.results.length == 0">
+                    <v-icon icon="mdi-creation" style="font-size: 100px" color="gray" class="mb-8"></v-icon> <br>
+                    <div style="width: 600px">
+                        No results found.
+                    </div>
+                </div>
+                <!-- END No Results -->
+
+                <!-- BEGIN Load More -->
+                <button class="e__centered e__loadMore mt-15" v-if="this.teams.hasMore" @click="loadMore(3)">Load More</button>
+                <!-- END Load More -->
+
+            </div>
+            <!-- END Indicators -->
+
+        </div>
+        <!-- END Teams Section -->
+
         <!-- BEGIN My Matches Section -->
         <div :class="{'e__section':true, 'active':(this.viewOption == 'myMatches')}" v-if="this.viewOption == 'myMatches'">
 
@@ -475,10 +525,11 @@
                 </div>
                 <!-- END Recent Matches -->
 
-                <button class="e__action block mt-5" @click="openCreateMatch()">Create New Match</button>
+                <button class="e__action block mt-5" @click="openCreateMatch()" :disabled="this.userRating != null && this.userRating < 2.5">Create New Match</button>
 
             </div>
 
+            <!--
             <div class="e__bubble mt-8">
                 <h1 class="e__label mb-5">Match Impressions</h1>
                 <v-row>
@@ -496,15 +547,21 @@
                     </v-col>
                 </v-row>
             </div>
+            -->
 
             <div class="e__bubble mt-8">
                 <h1 class="e__label mb-5">Host Rating</h1>
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#6847ED"></v-icon> 
-                <v-icon icon="mdi-octagram" style="font-size: 70px" color="#d7d7d7"></v-icon>
-                <p style="font-size: 30px;" class="mt-5"> <v-icon icon="mdi-check-circle-outline" color="green"></v-icon> <strong>Good standing.</strong> Approved for future hosting.</p>
+                <div class="d-flex justify-content-start">
+                    <v-icon icon="mdi-octagram" style="font-size: 70px" :color="(this.userRating >= 1) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 70px" :color="(this.userRating >= 2) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 70px" :color="(this.userRating >= 3) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 70px" :color="(this.userRating >= 4) ? '#6847ED' : '#d7d7d7'"></v-icon> 
+                    <v-icon icon="mdi-octagram" style="font-size: 70px" :color="(this.userRating >= 5) ? '#6847ED' : '#d7d7d7'"></v-icon>
+                </div>
+                <p style="font-size: 30px;" class="mt-5" v-if="this.userRating >= 3 && this.userRating != null"> <v-icon icon="mdi-check-circle-outline" color="green" class="mb-1 mr-1"></v-icon> <strong>Good standing ({{ this.userRating }})</strong> Approved for future hosting.</p>
+                <p style="font-size: 30px;" class="mt-5" v-if="this.userRating >= 2.5 && this.userRating < 3 && this.userRating != null"> <v-icon icon="mdi-minus-circle-outline" color="#ffd700" class="mb-1 mr-1"></v-icon> <strong>OK standing ({{ this.userRating }})</strong> Improve rating to continue hosting.</p>
+                <p style="font-size: 30px;" class="mt-5" v-if="this.userRating < 2.5 && this.userRating != null"> <v-icon icon="mdi-alert-circle-outline" color="red" class="mb-1 mr-1"></v-icon> <strong>Poor standing ({{ this.userRating }})</strong> Appeal to continue hosting.</p>
+                <p style="font-size: 30px;" class="mt-5" v-if="this.userRating == null"> <v-icon icon="mdi-help-circle-outline" color="grey" class="mb-1 mr-1"></v-icon> <strong>Unrated</strong> Host some matches to get started!</p>
             </div>
 
             <v-row class="mt-5 mb-8">
@@ -579,14 +636,43 @@
 
                         <v-row class="mt-2">
 
-                            <v-col cols="8">
-                                <button class="e__action small gray" v-if="this.matchesTab == 'upcoming' && (this.moment().utc().valueOf() < match.startTime && !(match.startTime - this.moment().utc().valueOf() <= 5400000))" @click="openEditMatch(match)">Edit Info</button>
+                            <v-col :cols="(this.moment().utc().valueOf() < match.startTime) ? 6 : 8" v-if="this.matchesTab == 'upcoming'">
+                                <button class="e__action small" @click="openMatchScorekeeper(match.matchID)">Open Match</button>
+                            </v-col>
+
+                            <v-col cols="8" v-if="this.matchesTab == 'completed'">
                                 <button class="e__action small gray" v-if="this.matchesTab == 'completed'" @click="openMatchScorekeeper(match.matchID)">Edit Events</button>
-                                <button class="e__action small" v-if="this.matchesTab == 'upcoming' && (match.startTime - this.moment().utc().valueOf() <= 5400000 || this.moment().utc().valueOf() >= match.startTime)" @click="openMatchScorekeeper(match.matchID)">{{ this.moment().utc().valueOf() >= match.startTime ? "Open" : "Start" }} Match</button>
+                            </v-col>
+
+                            <v-col cols="2" v-if="this.matchesTab == 'upcoming' && this.moment().utc().valueOf() < match.startTime">
+                                <button class="e__action small gray" @click="openEditMatch(match)"><v-icon icon="mdi-pencil"></v-icon></button>
                             </v-col>
 
                             <v-col cols="2">
-                                <button class="e__action small gray" @click="copyLink()"><v-icon icon="mdi-link"></v-icon></button>
+
+                                <v-menu>
+                                    <template v-slot:activator="{ props }">
+                                        <button class="e__action small gray" v-bind="props"><v-icon icon="mdi-link"></v-icon></button>
+                                    </template>
+                                    <div class="e__matchMenu">
+
+                                        <div class="d-flex justify-content-between e__dropdownOption" @click="copyLink(`https://alviva.live/${match.matchID}`)">
+                                            <span>Copy Viewer Link</span>
+                                            <v-icon icon="mdi-eye" class="mr-2" color="#AC97FF"></v-icon>
+                                        </div>
+
+                                        <hr>
+
+                                        <div class="d-flex justify-content-between e__dropdownOption" @click="copyLink(`https://alviva.live/s/${match.matchID}`)">
+                                            <span>Copy Scoring Link</span>
+                                            <v-icon icon="mdi-notebook" class="mr-2" color="#AC97FF"></v-icon>
+                                        </div>
+
+
+                                        <small class="e__menuFooter">Match ID: {{ match.matchID }}</small>
+                                    </div>
+                                </v-menu>
+
                             </v-col>
 
                             <v-col cols="2">
@@ -628,7 +714,7 @@
                 <!-- END No Results -->
 
                 <!-- BEGIN Load More -->
-                <button class="e__centered e__loadMore mt-15" v-if="this.displayUserMatches.hasMore" @click="loadMore(0, this.sortOption)">Load More</button>
+                <button class="e__centered e__loadMore mt-15" v-if="this.displayUserMatches.hasMore" @click="loadMore(2, this.matchesTab)">Load More</button>
                 <!-- END Load More -->
 
             </div>
@@ -782,17 +868,13 @@
         <!-- END Match Wizard -->  
 
         <!-- BEGIN Footer -->
-        <div class="e__center">
+        <center>
              <div class="e__footerBox">
-                <v-img :src="logoGray" width="300" class="d-inline-block mt-10 mb-1"></v-img>
-                <p class=e__footerText>&copy; {{ new Date().getFullYear() }} Alviva, LLC.</p>
+                <v-img :src="logoGray" width="250" class="mb-3"></v-img>
+                <p class=e__footerText>&copy; {{ new Date().getFullYear() }} Alviva Technologies, LLC.</p>
              </div>
-        </div>
+        </center>
         <!-- END Footer -->
-
-        <!-- BEGIN Bottom Spacer -->
-        <div class="e__bottomSpacer"></div>
-        <!-- END Bottom Spacer -->
 
     </div>
     <!-- END Main Container -->
@@ -824,6 +906,7 @@ export default {
             displayUserMatches: [],
             upcomingUserMatches: {},
             completedUserMatches: {},
+            userRating: -1,
             playerLeaderboard: {},
             recaps: {},
             viewed: (this.$cookies.get('viewedRecaps') == null) ? [] : this.$cookies.get('viewedRecaps'),
@@ -903,7 +986,6 @@ export default {
         },
         async changeTabs(state, refresh=false) {
             if(state == 0 || state == 1) {
-                this.viewOption = 'matches';
                 this.displayMatches = [];
                 this.sortOption = (state == 0) ? "upcoming" : "completed";
                 this.teams = (Object.keys(this.teams).length > 0) ? this.teams : await this.$store.dispatch('team/getAllTeams');
@@ -916,8 +998,8 @@ export default {
                     type: "completed"
                 });
                 if(this.searchTeams.length > 0) { this.performSearch(); } else { this.displayMatches = (state === 0) ? this.upcoming : this.completed; }
+                this.viewOption = 'matches';
             } else if(state == 3 || state == 4) {
-                this.viewOption = 'myMatches';
                 this.displayUserMatches = [];
                 this.matchesTab = (state == 3) ? "upcoming" : "completed";
                 if(refresh) {
@@ -935,10 +1017,11 @@ export default {
                     accessToken: await this.$auth0.getAccessTokenSilently()
                 });
                 this.displayUserMatches = (state === 3) ? this.upcomingUserMatches : this.completedUserMatches;
+                this.viewOption = 'myMatches';
             }
         },
         async performSearch() {
-            this.teamArray = this.searchTeams.map(item => item.teamId);
+            this.teamArray = this.searchTeams.map(item => item.teamID);
             if(this.searchTeams.length > 0) {
                 this.displayMatches = [];
                 this.displayMatches = await this.$store.dispatch('match/listMatches', {
@@ -968,11 +1051,15 @@ export default {
                         accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     this.displayUserMatches = this.upcomingUserMatches;
+                    this.userRating = (this.userRating != -1) ? this.userRating : await this.$store.dispatch('match/getRating', {
+                        accessToken: await this.$auth0.getAccessTokenSilently()
+                    });
                     this.loadingUserMatches = false;
                 }
             }
-            if(redirect)
+            if(redirect) {
                 this.viewOption = state;
+            }
         },
         async updateLeaderboard() {
             var x = 1;
@@ -1000,29 +1087,66 @@ export default {
             }
         },
         async loadMore(type, option) {
-            if(type == 0) {
-                if(this.searchTeams.length > 0) {
-                    this.teamArray = this.searchTeams.map(item => item.teamId);
-                    var matches = await this.$store.dispatch('match/listMatches', {
-                        offset: this.displayMatches.offset,
-                        type: this.sortOption,
-                        searchTeams: this.teamArray
+            switch(type) {
+                case 0:
+                    // List matches
+                    if(this.searchTeams.length > 0) {
+                        this.teamArray = this.searchTeams.map(item => item.teamId);
+                        var matches = await this.$store.dispatch('match/listMatches', {
+                            offset: this.displayMatches.offset,
+                            type: this.sortOption,
+                            searchTeams: this.teamArray
+                        });
+                        matches.results.forEach((day) => {
+                            var existing = this.displayMatches.results.find((item) => item.date == day.date);
+                            if(existing) {
+                                existing.matches.push(...day.matches);
+                            } else {
+                                this.displayMatches.results.push(day);
+                            }
+                        });
+                        this.displayMatches.hasMore = matches.hasMore;
+                        this.displayMatches.offset = matches.offset;
+                    } else {
+                        var target = (option == "upcoming") ? this.upcoming : this.completed;
+                        var matches = await this.$store.dispatch('match/listMatches', {
+                            offset: target.offset,
+                            type: option
+                        });
+                        matches.results.forEach((day) => {
+                            var existing = target.results.find((item) => item.date == day.date);
+                            if(existing) {
+                                existing.matches.push(...day.matches);
+                            } else {
+                                target.results.push(day);
+                            }
+                        });
+                        target.hasMore = matches.hasMore;
+                        target.offset = matches.offset;
+                        this.displayMatches = target;
+                    }
+                    break;
+                case 1:
+                    // Leaderboard
+                    var players = await this.$store.dispatch('player/getPlayerLeaderboard', {
+                        offset: this.playerLeaderboard.offset,
+                        type: this.playerLeaderOption
                     });
-                    matches.results.forEach((day) => {
-                        var existing = this.displayMatches.results.find((item) => item.date == day.date);
-                        if(existing) {
-                            existing.matches.push(...day.matches);
-                        } else {
-                            this.displayMatches.results.push(day);
-                        }
+                    var x = this.playerLeaderboard.offset + 1;
+                    players.results.forEach((player) => { 
+                        player.position = x++;
+                        this.playerLeaderboard.results.push(player);
                     });
-                    this.displayMatches.hasMore = matches.hasMore;
-                    this.displayMatches.offset = matches.offset;
-                } else {
-                    var target = (option == "upcoming") ? this.upcoming : this.completed;
-                    var matches = await this.$store.dispatch('match/listMatches', {
+                    this.playerLeaderboard.hasMore = players.hasMore;
+                    this.playerLeaderboard.offset = players.offset;
+                    break;
+                case 2:
+                    // User matches
+                    var target = (option == "upcoming") ? this.upcomingUserMatches : this.completedUserMatches;
+                    var matches = await this.$store.dispatch('match/getUserMatches', {
                         offset: target.offset,
-                        type: option
+                        type: option,
+                        accessToken: await this.$auth0.getAccessTokenSilently()
                     });
                     matches.results.forEach((day) => {
                         var existing = target.results.find((item) => item.date == day.date);
@@ -1034,20 +1158,17 @@ export default {
                     });
                     target.hasMore = matches.hasMore;
                     target.offset = matches.offset;
-                    this.displayMatches = target;
-                }
-            } else if(type == 1) {
-                var players = await this.$store.dispatch('player/getPlayerLeaderboard', {
-                    offset: this.playerLeaderboard.offset,
-                    type: this.playerLeaderOption
-                });
-                var x = this.playerLeaderboard.offset + 1;
-                players.results.forEach((player) => { 
-                    player.position = x++;
-                    this.playerLeaderboard.results.push(player);
-                });
-                this.playerLeaderboard.hasMore = players.hasMore;
-                this.playerLeaderboard.offset = players.offset;
+                    this.displayUserMatches = target;
+                    break;
+                case 3:
+                    // Teams
+                    var teams = await this.$store.dispatch('team/getAllTeams', {
+                        offset: this.teams.offset
+                    });
+                    this.teams.results.push(...teams.results);
+                    this.teams.hasMore = teams.hasMore;
+                    this.teams.offset = teams.offset;
+                    break;
             }
         },
         openCreateMatch() {
@@ -1199,6 +1320,7 @@ export default {
         },
         copyLink(link) {
             navigator.clipboard.writeText(link);
+            alert("Copied link to clipboard")
         },
         redirect(location) {
             window.location.href = location;
