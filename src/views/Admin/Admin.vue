@@ -385,7 +385,14 @@
                         <p class="my-auto">Total: <strong>{{ this.teams.total }} teams</strong></p>
                         <a class="my-auto" @click="loadTeams()">Refresh Teams List</a>
                     </div>
-                    <button @click="this.uploadedTeams = null; this.uploadFiles = []; this.uploadDialog = true;" style="background:#8366fa; color: white; padding: 10px; border-radius: 10px; width: 100%;" class="mb-3">Upload New Teams</button>
+                    <v-row>
+                        <v-col cols="6">
+                            <button @click="this.tab = 0;" style="background:#8366fa; color: white; padding: 10px; border-radius: 10px; width: 100%;" class="mb-3">Copy New TGS Team</button>
+                        </v-col>
+                        <v-col cols="6">
+                            <button @click="this.uploadedTeams = null; this.uploadFiles = []; this.uploadDialog = true;" style="background:#8366fa; color: white; padding: 10px; border-radius: 10px; width: 100%;" class="mb-3">Upload New Team CSVs</button>
+                        </v-col>
+                    </v-row>
                     <div v-for="team in this.teams.results" class="mb-3">
                         <div :class="{'a__container':true, 'highlighted':(this.selectedTeam != null && this.selectedTeam.teamId == team.teamID)}" v-if="this.teamSearch == '' || team.teamName.toLowerCase().includes(this.teamSearch.toLowerCase())" @click="selectTeam(team.teamID)">
                             <div class="d-flex">
