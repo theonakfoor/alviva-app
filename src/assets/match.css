@@ -1,6 +1,5 @@
 body,html {
     overflow: hidden !important;
-    overflow-x: hidden !important;
     font-family: "DM Sans" !important;
 }
 
@@ -104,7 +103,6 @@ body,html {
 }
 
 .mv__playerInfo_container {
-    border: 5px solid #d3d3d3; 
     border-radius: 20px; 
     background: white; 
     font-size: 30px; 
@@ -562,6 +560,7 @@ body,html {
     display: flex !important;
     flex-direction: column !important;
     padding: 25px !important;
+    padding-top: 15px !important;
     width: 100%;
 }
 
@@ -1321,8 +1320,10 @@ input[type=text] {
     width: 100% !important; 
     background: white !important; 
     position: sticky !important; 
-    top: 165px !important; 
-    padding: 10px 0px 10px 0px !important; 
+    top: 360px !important; 
+    border-bottom-left-radius: 15px !important;
+    border-bottom-right-radius: 15px !important;
+    padding: 20px 0px !important;
     z-index: 980 !important;
 }
 
@@ -1421,6 +1422,7 @@ input[type=text] {
 
 .e__footerBox {
     padding: 80px !important;
+    padding-bottom: 400px !important;
 }
 
 .e__footerText {
@@ -2241,3 +2243,67 @@ li:last-child .line {
     font-size: 40px !important;
 }
 
+.a__topbar {
+    position: sticky; 
+    top: 0; 
+    left: 0; 
+    width: 100%;
+    padding: 10px;
+    background: rgba(103, 69, 237, 1);
+    color: white;
+}
+
+.a__avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 1000px;
+}
+
+.a__tab {
+    border-bottom: 3px solid #d3d3d3 !important; 
+    padding: 10px 0px 10px 0px !important; 
+    text-align: center !important;
+    cursor: pointer
+}
+
+.a__tab.active {
+    font-weight: 700 !important;
+    color:rgba(104, 71, 237, 1) !important;
+    border-bottom: 3px solid #6847ed !important;
+}
+
+.a__container {
+    padding: 10px;
+    border-radius: 10px !important;
+    cursor: pointer;
+}
+
+.a__container:hover {
+    background: rgba(212, 212, 212, 0.2);
+}
+
+.a__container.highlighted {
+    background: rgba(103, 69, 237, 0.2);
+    border: 2px solid #6847ED !important;
+}
+
+.a__dropbox {
+    border: 3px dashed #d3d3d3;
+    border-radius: 15px;
+    width: 100%;
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d3d3d3;
+    font-weight: 500 !important;
+    font-size: 25px;
+    text-align: center;
+    background: rgba(211, 211, 211, 0.2) !important;
+}
+
+.a__dropbox.active {
+    border: 3px dashed #8366fa !important;
+    background: rgba(131, 102, 250, 0.2) !important;
+    color: #8366fa !important;
+}

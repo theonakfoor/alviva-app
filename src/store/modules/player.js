@@ -40,6 +40,44 @@ export default {
 
             commit('SET_PLAYER_STATS', response.data)
             return response.data;
+        },
+        async updatePlayerById({commit}, data) {
+
+            let playerId = data.playerId;
+            let accessToken = data.accessToken;
+            delete data.playerId;
+            delete data.accessToken;
+
+            let response = await Api().post(`players/${playerId}`, JSON.stringify(data), {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            });
+
+            return response.status;
+        },
+        async createPlayer({commit}, data) {
+            let accessToken = data.accessToken;
+            delete data.playerId;
+            delete data.accessToken;
+
+            let response = await Api().post('players', JSON.stringify(data), {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`
+                }
+            });
+
+            return response;
+        },
+        async deletePlayerById({commit}, data) {
+
+            let response = await Api().delete(`players/${data.playerId}`, {
+                headers: {
+                    'Authorization': `Bearer ${data.accessToken}`
+                }
+            });
+
+            return response.status;
         }
     },
     getters: {

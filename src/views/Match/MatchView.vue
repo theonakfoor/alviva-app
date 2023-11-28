@@ -23,7 +23,7 @@
                 <h2 class="mv__playerInfo_name mt-7">{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }} {{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).lastName }}</h2>
                 <p class="mv__playerInfo_event">{{ getEventLabel(this.overview.event.eventType) }}</p>
                 <hr class="mt-10 mb-8">
-                <p>{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }}'s Lifetime Stats</p>
+                <p style="font-size: 35px">{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }}'s Lifetime Stats</p>
             </div>
 
             <v-row class="mv__playerInfo_statRow mt-10">
@@ -72,6 +72,8 @@
                 <h3 style="margin: 0; font-size: 45px;">{{ this.overview.stats.ejections }}</h3>
                 ejection(s)
             </div>
+
+            <button class="e__action block mt-10" @click="this.playerInfoDialog = false">Close</button>
 
         </div>
     </v-dialog>

@@ -64,7 +64,9 @@
 
         </div>
         <!-- END Nav Top -->
-        
+
+        <div id="top"></div>
+
         <!-- BEGIN Matches Section -->
         <div :class="{'e__section':true, 'active':(this.viewOption == 'matches')}" v-if="this.viewOption == 'matches'">
             
@@ -160,7 +162,7 @@
                 <!-- END Search -->
 
                 <!-- BEGIN View Tabs -->
-                <v-row class="mt-10 mb-5">
+                <v-row class="mt-10 mb-5" style="position: sticky !important; background: white; top: 265px !important; z-index: 981 !important;">
                     <v-col cols="6" class="g__nomp">
                         <div :class="{'e__matchTab':true, 'active':(this.sortOption == 'upcoming')}" @click="changeTabs(0)">
                             Live Matches
@@ -235,10 +237,10 @@
                                 </v-row>
                                 <div class="d-flex justify-content-between mt-3">
                                     <div class="my-auto">
-                                        <p class="e__matchLocation" style="margin: 0;"><strong>{{ match.venueName }}</strong></p>
-                                        <p class="e__matchLocation" style="margin: 0;">{{ match.venueNumber }} &bull; {{ getMatchTime(match) }}</p>
+                                        <p class="e__matchLocation" style="margin: 0;"><strong>{{ (match.venueName) ? match.venueName : "Unknown Venue" }}</strong></p>
+                                        <p class="e__matchLocation" style="margin: 0;">{{ (match.venueNumber) ? match.venueNumber : "Unknown Field" }} &bull; {{ getMatchTime(match) }}</p>
                                     </div>
-                                    <p style="margin: 0px; font-weight: 600; font-size: 38px;" class="my-auto"><div class="spinner-grow text-danger mr-2" v-if="!['Waiting to Start', 'Game Finished'].includes(getMatchStatus(match, 'list'))"></div> {{ getMatchStatus(match, 'list') }}</p>
+                                    <p style="margin: 0px; font-weight: 600; font-size: 38px; color: #808080 !important;" class="my-auto"><div class="spinner-grow text-danger mr-2" v-if="!['Waiting to Start', 'Game Finished'].includes(getMatchStatus(match, 'list'))"></div> {{ getMatchStatus(match, 'list') }}</p>
                                 </div>
                             </div>
                             
@@ -361,7 +363,7 @@
                     <v-col cols="9" class="player my-auto">
                         <v-row>
                             <v-col cols="3" class="my-auto">
-                                <v-img :src="player.userImg" class="g__playerAvatar avatar"></v-img>
+                                <v-img :src="player.playerImage" class="g__playerAvatar avatar"></v-img>
                             </v-col>
                             <v-col cols="9" class="my-auto">
                                 <h1 class="playerName">{{ player.firstName }} {{ player.lastName }}</h1>
@@ -960,8 +962,6 @@ export default {
         },
         async isLoading(val) {
             this.loading = val;
-            if(this.$route.query.t != undefined)
-                await this.changeView(this.$route.query.t);
         }
     },
     methods: {
@@ -1059,6 +1059,7 @@ export default {
             }
             if(redirect) {
                 this.viewOption = state;
+                $('#top')[0].scrollIntoView(false);
             }
         },
         async updateLeaderboard() {
@@ -1187,6 +1188,7 @@ export default {
                 startTime: null
             };
             this.viewOption = 'matchWizard';
+            $('#top')[0].scrollIntoView(false);
         },
         openEditMatch(match) {
             this.matchWizard = {

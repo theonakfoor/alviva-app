@@ -11,8 +11,6 @@ export default {
   name: 'App',
   setup() {},
   async mounted() {
-
-    /*
     let ipAddress = null;
     let location = "";
 
@@ -30,9 +28,7 @@ export default {
       await this.$store.dispatch('visitor/logVisitByIP', {
           ipAddress: ipAddress,
           location: location
-      });
-    */
-    
+      });  
   }
 }
 </script>

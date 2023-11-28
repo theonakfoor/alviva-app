@@ -24,7 +24,7 @@
                     <div class="my-auto">
                         <v-img :src="logo" @click="redirect('/')" width="300"></v-img>
                     </div>
-                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? changeView('account') : login()">
+                    <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? redirect('/?t=myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
                         <a style="font-size: 35px" class="my-auto">{{ this.isAuthenticated ? `${this.user.given_name} ${this.user.family_name}` : "Sign In" }}</a>
                     </div>
@@ -51,7 +51,7 @@
                     </div>
                     <v-row class="mt-3">
                         <v-col cols="12">
-                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches')">
+                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="redirect('/?t=myMatches')">
                                 <v-icon icon="mdi-soccer"></v-icon> My Matches
                             </div>
                         </v-col>
@@ -64,8 +64,8 @@
 
         <div class="tp__content g__section active">
 
-            <a :href="`/match/${this.$route.query.from}`" v-if="this.$route.query.from != null"><p style="font-size: 35px;" class="mb-10"><v-icon icon="mdi-chevron-left"></v-icon> Back to Match</p></a>
-            <a :href="`/?t=teams`" v-if="this.$route.query.from == null"><p style="font-size: 35px;" class="mb-10"><v-icon icon="mdi-chevron-left"></v-icon> Back to All Teams</p></a>
+            <a :href="`/match/${this.$route.query.from}`" v-if="this.$route.query.from != null" style="text-decoration: none !important;"><p style="font-size: 35px;" class="mb-10"><v-icon icon="mdi-chevron-left" style="text-decoration: none !important;"></v-icon> Back to Match</p></a>
+            <a :href="`/?t=teams`" v-if="this.$route.query.from == null" style="text-decoration: none !important;"><p style="font-size: 35px;" class="mb-10"><v-icon icon="mdi-chevron-left" style="text-decoration: none !important;"></v-icon> Back to All Teams</p></a>
             
             <div class="d-flex justify-content-start mb-5">
                 <div class="my-auto g__teamStory empty">
