@@ -17,7 +17,7 @@ app.use(router)
   .use(vueCookies)
   .use(
     createAuth0({
-      domain: "dev-bfq0h45o5v2zcw6h.us.auth0.com",
+      domain: "auth.playalviva.com",
       client_id: "xoeu4NXDv70kCxg30zcq6x9I0wRdD1vg",
       audience: "https://api.playmaker.net",
       redirect_uri: window.location.origin

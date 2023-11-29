@@ -25,6 +25,23 @@ body,html {
     display: inline-block !important;
 }
 
+.e__recap.live {
+    background: linear-gradient(to top right, #ff9999, #b30000);
+    animation: recap__pulse 2s infinite !important;
+}
+
+@-webkit-keyframes recap__pulse {
+    0% {
+      -webkit-box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7);
+    }
+    70% {
+        -webkit-box-shadow: 0 0 0 10px rgba(255,0,0, 0);
+    }
+    100% {
+        -webkit-box-shadow: 0 0 0 0 rgba(255,0,0, 0);
+    }
+}
+
 .e__recap.empty {
     background: #d3d3d3 !important;
 }
@@ -86,7 +103,6 @@ body,html {
 }
 
 .mv__playerInfo_container {
-    border: 5px solid #d3d3d3; 
     border-radius: 20px; 
     background: white; 
     font-size: 30px; 
@@ -262,9 +278,16 @@ body,html {
 }
 
 .mv__container {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100%;
+}
+
+.tp__container {
     display: flex; 
     flex-direction: column;
-    height: 100%;
+    height: 100vh !important; 
+    overflow-y: scroll !important;
 }
 
 .recap__container {
@@ -426,7 +449,7 @@ body,html {
 }
 
 .g__navHead.m {
-    padding-bottom: 15px !important;
+    padding-bottom: 0px !important;
 }
 
 .g__navChip {
@@ -534,7 +557,10 @@ body,html {
 }
 
 .tp__content {
+    display: flex !important;
+    flex-direction: column !important;
     padding: 25px !important;
+    padding-top: 15px !important;
     width: 100%;
 }
 
@@ -915,6 +941,15 @@ body,html {
     border-radius: 20px !important;
 }
 
+.e__dropdownOption {
+    padding: 15px;
+    border-radius: 20px;
+}
+
+.e__dropdownOption:hover {
+    background: rgba(214, 214, 214, 0.4)!important;
+}
+
 .e__bubble {
     background: rgba(211, 211, 211, 0.25) !important;
     padding: 30px !important;
@@ -1062,11 +1097,11 @@ body,html {
     font-weight: 600 !important;
 }
 
-.e__featuredBox .f__live {
-    color: red;
-    font-size: 35px;
-    margin-bottom: 15px;
-    font-weight: 600;
+.f__live {
+    color: red !important;
+    font-size: 35px !important;
+    margin-bottom: 15px !important;
+    font-weight: 600 !important;
 }
 
 .e__featuredBox .f__spacer {
@@ -1147,7 +1182,7 @@ body,html {
 }
 
 .e__action.red {
-    background: red !important;
+    background: #ff3333 !important;
 }
 
 .e__action.block {
@@ -1277,12 +1312,18 @@ input[type=text] {
     margin-top: 25px !important;
 }
 
+.e__matchList.noMargin {
+    margin-top: 0 !important;
+}
+
 .e__matchDate_container {
     width: 100% !important; 
     background: white !important; 
     position: sticky !important; 
-    top: 165px !important; 
-    padding: 10px 0px 10px 0px !important; 
+    top: 360px !important; 
+    border-bottom-left-radius: 15px !important;
+    border-bottom-right-radius: 15px !important;
+    padding: 20px 0px !important;
     z-index: 980 !important;
 }
 
@@ -1380,8 +1421,8 @@ input[type=text] {
 }
 
 .e__footerBox {
-    padding: 30px !important;
-    padding-top: 5px !important;
+    padding: 80px !important;
+    padding-bottom: 400px !important;
 }
 
 .e__footerText {
@@ -1413,6 +1454,7 @@ input[type=text] {
 
 .s__option {
     font-size: 25px !important;
+    padding: 20px !important;
 }
 
 .e__leaderboardItem {
@@ -1505,7 +1547,6 @@ input[type=text] {
     width: 100% !important;
     height: 100% !important;
     padding: 25px 0px 25px 0px !important;
-    border-top: 2px solid #d3d3d3;
 }
 
 .m__content.teamCheckIn {
@@ -1745,8 +1786,6 @@ input[type=text] {
     padding: 30px !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
-    border-top-left-radius: 50px !important;
-    border-top-right-radius: 50px !important;
     width: 100% !important;
     font-size: 25px !important;
     background: rgba(211, 211, 211, 0.45) !important;
@@ -2048,7 +2087,6 @@ input[type="radio"]:checked + .m__timeopt {
 .m__gameAlert {
     padding: 30px !important;
     font-size: 30px !important;
-    padding-top: 0 !important;
     padding-bottom: 0 !important;
 }
 
@@ -2163,6 +2201,10 @@ li:last-child .line {
     border-radius: 20px !important;
 }
 
+.m__timeInput.block {
+    width: 100% !important;
+}
+
 .m__ampm {
     border: 3px solid #d3d3d3 !important;
     padding: 25px !important;
@@ -2201,3 +2243,67 @@ li:last-child .line {
     font-size: 40px !important;
 }
 
+.a__topbar {
+    position: sticky; 
+    top: 0; 
+    left: 0; 
+    width: 100%;
+    padding: 10px;
+    background: rgba(103, 69, 237, 1);
+    color: white;
+}
+
+.a__avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 1000px;
+}
+
+.a__tab {
+    border-bottom: 3px solid #d3d3d3 !important; 
+    padding: 10px 0px 10px 0px !important; 
+    text-align: center !important;
+    cursor: pointer
+}
+
+.a__tab.active {
+    font-weight: 700 !important;
+    color:rgba(104, 71, 237, 1) !important;
+    border-bottom: 3px solid #6847ed !important;
+}
+
+.a__container {
+    padding: 10px;
+    border-radius: 10px !important;
+    cursor: pointer;
+}
+
+.a__container:hover {
+    background: rgba(212, 212, 212, 0.2);
+}
+
+.a__container.highlighted {
+    background: rgba(103, 69, 237, 0.2);
+    border: 2px solid #6847ED !important;
+}
+
+.a__dropbox {
+    border: 3px dashed #d3d3d3;
+    border-radius: 15px;
+    width: 100%;
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d3d3d3;
+    font-weight: 500 !important;
+    font-size: 25px;
+    text-align: center;
+    background: rgba(211, 211, 211, 0.2) !important;
+}
+
+.a__dropbox.active {
+    border: 3px dashed #8366fa !important;
+    background: rgba(131, 102, 250, 0.2) !important;
+    color: #8366fa !important;
+}

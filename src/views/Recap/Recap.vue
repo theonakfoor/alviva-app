@@ -14,129 +14,126 @@
     <div class="recap__container" id="recap-container">
 
         <!-- BEGIN Recap List -->
-        <div v-for="(recap, index) in this.recapStack">
+        <div v-for="(recap, index) in this.recapStack" class="recap__slide" :id="index">
+            
+            <!-- BEGIN Click Detection Overlay -->
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%">
+                <v-row style="height: 100%">
+                    <v-col cols="6" @click="step(recap, index, 0)"></v-col>
+                    <v-col cols="6" @click="step(recap, index, 1)"></v-col>
+                </v-row>
+            </div>
+            <!-- END Click Detection Overlay -->
+            
+            <!-- BEGIN Event List Progress Indicator -->
+            <v-progress-linear style="height: 10px; border-radius: 20px;" class="mt-5" :model-value="recap.display.length*(100/recap.events.length)" color="#6847ED" :indeterminate="this.loadingNext"></v-progress-linear>
+            <!-- END Event List Progress Indicator -->
 
-            <!-- BEGIN Recap -->
-            <div class="recap__slide" :id="index">
+            <!-- BEGIN Info Header -->
+            <div class="d-flex justify-content-between mt-7">
+                <div class="d-flex justify-content-start my-auto">
+                    <v-img :src="recap.ownerImage" class="g__matchAvatar my-auto"></v-img>
+                    <div class="ml-6">
+                        <p class="e__matchLocation" style="margin: 0;"><strong>{{ recap.venueName }}</strong> <span v-if="recap.period < 4"><span class="f__live" style="font-size: 30px !important;">LIVE</span> <div class="spinner-grow text-danger mr-2"></div></span></p>
+                        <p class="e__matchLocation" style="margin: 0;">{{ recap.venueNumber }} &bull; {{ getTime(recap) }}</p>
+                    </div>
+                </div>
+                <v-icon icon="mdi-close" class="my-auto" @click="redirect('/')"></v-icon>
+            </div>
+            <!-- END Info Header -->
+
+            <!-- BEGIN Score View -->
+            <div>
+                <v-row style="margin: 100px 0px">
+
+                    <v-col cols=6 class="mv__teamScore">
+                        
+                        <div class="r__score" :key="recap.team1Score">
+                            <span class="g__gradientText blue">{{ recap.team1Score }}</span>
+                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="recap.team1Score > recap.team2Score"></v-icon>
+                        </div>
+
+                        <p class="g__gradientText blue r__teamName">{{ recap.team1.club.clubName }} </p>
+                        <p class="g__gradientText blue r__teamName">{{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} </p>
+                        <span class="mv__coachName">{{ (recap.team1.coach != null) ? recap.team1.coach.lastName : "" }}</span>
+
+                    </v-col>    
+
+                    <v-col cols=6 class="mv__teamScore">
+
+                        <div class="r__score" :key="recap.team2Score">
+                            <span class="g__gradientText red">{{ recap.team2Score }}</span>
+                            <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="recap.team1Score < recap.team2Score"></v-icon>
+                        </div>
+
+                        <p class="g__gradientText red r__teamName">{{ recap.team2.club.clubName }} </p>
+                        <p class="g__gradientText red r__teamName">{{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} </p>
+                        <span class="mv__coachName">{{ (recap.team2.coach != null) ? recap.team2.coach.lastName : "" }}</span>
+
+                    </v-col>
+
+                </v-row>
+            </div>
+            <!-- END Score View -->
+
+            <!-- BEGIN Event List -->
+            <div :class="{'r__eventBox': true, 'empty':(recap.display.length == 0)}" :id="`eventBox-${recap.recapID}`" :style="{'max-height': this.eventBoxMaxHeight}">
                 
-                <!-- BEGIN Click Detection Overlay -->
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%">
-                    <v-row style="height: 100%">
-                        <v-col cols="6" @click="step(recap, index, 0)"></v-col>
-                        <v-col cols="6" @click="step(recap, index, 1)"></v-col>
-                    </v-row>
+                <div style="max-width: 700px !important; text-align: center; font-size: 60px" v-if="recap.display.length == 0">
+                    Tap right half of screen to advance recap
                 </div>
-                <!-- END Click Detection Overlay -->
-                
-                <!-- BEGIN Event List Progress Indicator -->
-                <v-progress-linear style="height: 10px; border-radius: 20px;" class="mt-5" :model-value="recap.display.length*(100/recap.events.length)" color="#6847ED" :indeterminate="this.loadingNext"></v-progress-linear>
-                <!-- END Event List Progress Indicator -->
 
-                <!-- BEGIN Info Header -->
-                <div class="d-flex justify-content-between mt-7">
-                    <div class="d-flex justify-content-start my-auto">
-                        <v-img :src="recap.ownerImage" class="g__matchAvatar my-auto"></v-img>
-                        <div class="ml-6">
-                            <p class="e__matchLocation" style="margin: 0;"><strong>{{ recap.venueName }}</strong></p>
-                            <p class="e__matchLocation" style="margin: 0;">{{ recap.venueNumber }} &bull; {{ getTime(recap) }}</p>
-                        </div>
-                    </div>
-                    <v-icon icon="mdi-close" class="my-auto" @click="redirect('/')"></v-icon>
-                </div>
-                <!-- END Info Header -->
-
-                <!-- BEGIN Score View -->
-                <div>
-                    <v-row style="margin: 100px 0px">
-
-                        <v-col cols=6 class="mv__teamScore">
-                            
-                            <div class="r__score" :key="recap.team1Score">
-                                <span class="g__gradientText blue">{{ recap.team1Score }}</span>
-                                <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="recap.team1Score > recap.team2Score"></v-icon>
-                            </div>
-
-                            <p class="g__gradientText blue r__teamName">{{ recap.team1.club.clubName }} </p>
-                            <p class="g__gradientText blue r__teamName">{{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} </p>
-                            <span class="mv__coachName">{{ (recap.team1.coach != null) ? recap.team1.coach.lastName : "" }}</span>
-
-                        </v-col>    
-
-                        <v-col cols=6 class="mv__teamScore">
-
-                            <div class="r__score" :key="recap.team2Score">
-                                <span class="g__gradientText red">{{ recap.team2Score }}</span>
-                                <v-icon icon="mdi-crown" class="mv__leadingIndicator ml-3" v-if="recap.team1Score < recap.team2Score"></v-icon>
-                            </div>
-
-                            <p class="g__gradientText red r__teamName">{{ recap.team2.club.clubName }} </p>
-                            <p class="g__gradientText red r__teamName">{{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} </p>
-                            <span class="mv__coachName">{{ (recap.team2.coach != null) ? recap.team2.coach.lastName : "" }}</span>
-
-                        </v-col>
-
-                    </v-row>
-                </div>
-                <!-- END Score View -->
-
-                <!-- BEGIN Event List -->
-                <div :class="{'r__eventBox': true, 'empty':(recap.display.length == 0)}" :id="`eventBox-${recap.recapID}`" :style="{'max-height': this.eventBoxMaxHeight}">
-                    
-                    <div style="max-width: 700px !important; text-align: center; font-size: 60px" v-if="recap.display.length == 0">
-                        Tap right half of screen to advance recap
+                <!-- BEGIN Events List -->
+                <li v-for="event in recap.display" :id="event.eventID">
+                    <div class="mv__timeline my-auto">
+                        <span :class="{'circle': true, 'blue':(event.team == 0), 'red':(event.team == 1), 'main':(event.eventType == 'PENALTY_KICK_PERIOD_INITIATED')}"></span>
+                        <span class="line"></span>
                     </div>
 
-                    <!-- BEGIN Events List -->
-                    <li v-for="event in recap.display" :id="event.eventID">
-                        <div class="mv__timeline my-auto">
-                            <span :class="{'circle': true, 'blue':(event.team == 0), 'red':(event.team == 1), 'main':(event.eventType == 'PENALTY_KICK_PERIOD_INITIATED')}"></span>
-                            <span class="line"></span>
-                        </div>
+                    <div class="mv__timeline content" :id="`${event.eventID}content`" v-if="event.eventType != 'PENALTY_KICK_PERIOD_INITIATED'">
+                        <v-row class="content_container">
+                            <v-col cols="2" class="player_image my-auto">
+                                <img :src="getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).userImage" class="g__playerAvatar">
+                            </v-col>
 
-                        <div class="mv__timeline content" :id="`${event.eventID}content`" v-if="event.eventType != 'PENALTY_KICK_PERIOD_INITIATED'">
-                            <v-row class="content_container">
-                                <v-col cols="2" class="player_image my-auto">
-                                    <img :src="getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).userImage" class="g__playerAvatar">
-                                </v-col>
+                            <v-col cols="7" class="my-auto">
+                                <span class="mv__playerName">{{ getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).firstName }} {{ getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).lastName }}</span>
+                                <span class="mv__eventLabel">{{ getEventLabel(event.eventType) }}</span>
+                            </v-col>
 
-                                <v-col cols="7" class="my-auto">
-                                    <span class="mv__playerName">{{ getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).firstName }} {{ getPlayerInfo((event.team == 0) ? recap.team1 : recap.team2, event.playerId).lastName }}</span>
-                                    <span class="mv__eventLabel">{{ getEventLabel(event.eventType) }}</span>
-                                </v-col>
-
-                                <v-col cols="3" class="pull_right my-auto">
-                                    <span class="mv__gameTimeLabel">{{ event.gameTime }}</span>
-                                </v-col>
-                            </v-row>
-                        </div>
-
-                        <div class="mv__timeline content gameStart" :id="`${event.eventID}content`" v-if="event.eventType == 'PENALTY_KICK_PERIOD_INITIATED'">
-                            <span class="eventTitle dmSans">Match has entered <span class="poppins">Penalty Kicks</span></span>
-                            <span class="eventTime">{{ this.momentUnix(this.matchInfo.gameTime.startTime + (event.second*1e3)).format("h:mm A") }}</span>
-                        </div>
-
-                    </li>
-                    <!-- END Events List -->
-
-                    <!-- BEGIN Winner Display -->
-                    <div class="my-15" v-if="recap.display.length == recap.events.length">
-                        <center>
-                            <p class="g__gradientText blue r__teamName r__winnerDisplay" v-if="recap.team1Score > recap.team2Score">{{ recap.team1.club.clubName }} {{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} wins!</p>
-                            <p class="g__gradientText red r__teamName r__winnerDisplay" v-if="recap.team1Score < recap.team2Score">{{ recap.team2.club.clubName }} {{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} wins!</p>
-                            <p style="font-size: 40px;">Tap or swipe to view next recap</p>
-                        </center>
+                            <v-col cols="3" class="pull_right my-auto">
+                                <span class="mv__gameTimeLabel">{{ event.gameTime }}</span>
+                            </v-col>
+                        </v-row>
                     </div>
-                    <!-- END Winner Display -->
 
+                    <div class="mv__timeline content gameStart" :id="`${event.eventID}content`" v-if="event.eventType == 'PENALTY_KICK_PERIOD_INITIATED'">
+                        <span class="eventTitle dmSans">Match has entered <span class="poppins">Penalty Kicks</span></span>
+                        <span class="eventTime">{{ this.momentUnix(recap.startTime + (event.second*1e3)).format("h:mm A") }}</span>
+                    </div>
+
+                </li>
+                <!-- END Events List -->
+
+                <!-- BEGIN Winner Display -->
+                <div class="my-15" v-if="recap.display.length == recap.events.length">
+                    <center>
+                        <p class="g__gradientText blue r__teamName r__winnerDisplay" v-if="recap.team1Score > recap.team2Score && recap.period == 4">{{ recap.team1.club.clubName }} {{ recap.team1.league.leagueName }} {{ recap.team1.gender }}{{ recap.team1.ageDivision.toString().substr(2) }} wins!</p>
+                        <p class="g__gradientText red r__teamName r__winnerDisplay" v-if="recap.team1Score < recap.team2Score && recap.period == 4">{{ recap.team2.club.clubName }} {{ recap.team2.league.leagueName }} {{ recap.team2.gender }}{{ recap.team2.ageDivision.toString().substr(2) }} wins!</p>
+                        <p class="g__gradientText r__teamName r__winnerDisplay" v-if="recap.team1Score == recap.team2Score && recap.period == 4">Tie game</p>
+                        <button class="e__action block red mb-5" v-if="recap.period < 4" style="max-width: 700px !important; position: relative; z-index: 999 !important;" @click="redirect(`/match/${recap.recapID}`)">Open Live Match</button>
+
+                        <p style="font-size: 40px;">Tap or swipe to view next recap</p>
+                    </center>
                 </div>
-                <!-- END Event List -->
-
-                <!-- BEGIN Bottom Bar -->
-                <center><v-icon icon="mdi-chevron-down"></v-icon></center>
-                <!-- END Bottom Bar -->
+                <!-- END Winner Display -->
 
             </div>
-            <!-- END Recap -->
+            <!-- END Event List -->
+
+            <!-- BEGIN Bottom Bar -->
+            <center><v-icon icon="mdi-chevron-down"></v-icon></center>
+            <!-- END Bottom Bar -->
 
         </div>
         <!-- END Recap List -->
@@ -194,8 +191,12 @@ export default {
     },
     async mounted() {
         await this.loadRecapList();
+        // Identify where initial request lies in the recap stack
         this.targetIndex = this.recaps.results.findIndex(recap => recap.recapID == this.targetID);
+        // Grab next 
         var next = this.recaps.results[this.targetIndex+1];
+
+        // If next non-existing, only grab request, if not, grab request + next
         if(next == undefined) {
             var initial = await this.$store.dispatch('recap/fetchRecaps', {
                 ids: this.targetID
@@ -209,6 +210,7 @@ export default {
             this.recapStack.push(...initial.result);
         }
 
+        // Indentify and define max event list height
         setTimeout(() => { 
             this.eventBoxMaxHeight = `${Math.floor($(`#eventBox-${this.targetID}`).outerHeight())}px`;
         }, 200);
@@ -265,7 +267,12 @@ export default {
                 var result = await this.$store.dispatch('recap/fetchRecaps', {
                     ids: next.recapID
                 });
-                this.recapStack.push(...result.result)
+
+                result.result.forEach( (recap) => {
+                    if(this.recapStack.find( stack => stack.recapID == recap.recapID) == undefined)
+                        this.recapStack.push(recap);
+                });
+
             } else {
                 this.endReached = true;
             }
@@ -287,8 +294,12 @@ export default {
             } else if(direction == 1) {
                 var next = recap.events[recap.display.length];
                 if(next == undefined) {
-                    this.markViewed(recap.recapID);
-                    $(`#${index+1}`)[0].scrollIntoView({behavior: 'smooth'});
+                    this.markViewed(recap.recapID, recap.period);
+                    if(this.endReached) {
+                        $('#last')[0].scrollIntoView({behavior: 'smooth'});
+                    } else {
+                        $(`#${index+1}`)[0].scrollIntoView({behavior: 'smooth'});
+                    }
                 } else {
                     if(next.score != null) {
                         recap.team1Score = next.score.team1;
@@ -301,9 +312,9 @@ export default {
                 }
             }
         },
-        markViewed(recapId) {
+        markViewed(recapId, period) {
             var viewed = (this.viewed == null) ? [] : this.viewed;
-            if(!viewed.includes(recapId))
+            if(!viewed.includes(recapId) && period == 4)
                 viewed.push(recapId);
             this.$cookies.set('viewedRecaps', viewed, '30d');
             this.viewed = viewed;

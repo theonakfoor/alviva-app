@@ -23,7 +23,7 @@
                 <h2 class="mv__playerInfo_name mt-7">{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }} {{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).lastName }}</h2>
                 <p class="mv__playerInfo_event">{{ getEventLabel(this.overview.event.eventType) }}</p>
                 <hr class="mt-10 mb-8">
-                <p>{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }}'s Lifetime Stats</p>
+                <p style="font-size: 35px">{{ getPlayerInfo(this.overview.event.team, this.overview.event.playerId).firstName }}'s Lifetime Stats</p>
             </div>
 
             <v-row class="mv__playerInfo_statRow mt-10">
@@ -72,6 +72,8 @@
                 <h3 style="margin: 0; font-size: 45px;">{{ this.overview.stats.ejections }}</h3>
                 ejection(s)
             </div>
+
+            <button class="e__action block mt-10" @click="this.playerInfoDialog = false">Close</button>
 
         </div>
     </v-dialog>
@@ -170,7 +172,7 @@
             
             <div class="mv__initialLoader_landing">
                 
-                <v-img :src="logo" width="450"></v-img>
+                <v-img :src="logo" width="300"></v-img>
                 
                 <hr>
 
@@ -220,7 +222,7 @@
             <div class="g__navHead">
                 <div class="d-flex justify-content-between" style="width: 100%;">
                     <div class="my-auto">
-                        <v-img :src="logo" @click="redirect('/')" width="420"></v-img>
+                        <v-img :src="logo" @click="redirect('/')" width="300"></v-img>
                     </div>
                     <div class="e__signIn d-flex justify-content-between my-auto" @click="this.isAuthenticated ? redirect('/?t=myMatches') : login()">
                         <v-img :src="this.isAuthenticated ? this.user.picture : unknownProfileImg" class="g__userAvatar avatar mr-3"></v-img>
@@ -248,12 +250,7 @@
                         <a style="font-size: 35px !important;" class="my-auto" @click="logout()" v-if="this.isAuthenticated">Sign Out</a>
                     </div>
                     <v-row class="mt-3">
-                        <v-col cols="6">
-                            <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'account')}" @click="changeView('account')">
-                                <v-icon icon="mdi-account-supervisor"></v-icon> My Account
-                            </div>
-                        </v-col>
-                        <v-col cols="6">
+                        <v-col cols="12">
                             <div :class="{'e__menuOption':true, 'active':(this.viewOption == 'myMatches')}" @click="changeView('myMatches')">
                                 <v-icon icon="mdi-soccer"></v-icon> My Matches
                             </div>
@@ -365,7 +362,6 @@
 
             <div style="width: 100%" class="d-flex justify-content-between">
                 <div class="mv__contentLabel events">Match Events</div>
-                <a href="#"><div class="mv__contentLabel events"><v-icon icon="mdi-rotate-right"></v-icon> Extra Info</div></a>
             </div>
 
             <!-- BEGIN Match Events -->
@@ -827,9 +823,10 @@ export default {
                     this.viewerCount = data.subscription_count;
                 });
                 channel.bind('GameStart', (data) => {
-                    this.matchInfo.gameTime.startTime = new Date().getTime();
-                    this.matchInfo.match.team1 = { score:0 };
-                    this.matchInfo.match.team2 = { score:0 };
+                    location.reload();
+                });
+                channel.bind('ResetGame', (data) => {
+                    location.reload();
                 });
                 channel.bind('Event', (data) => {
                     let eventData = this.convertEventObj(data.Event);

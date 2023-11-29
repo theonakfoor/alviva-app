@@ -21,11 +21,11 @@ export default {
         },
         async getScorekeeperMatchById({commit}, data) {
             try {
-                let response = await Api().get(`matches/scorekeeper/${data.matchId}`, {
+                let response = await Api().get(`matches/scorekeeper/${data.matchId}`/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
                 return (response.status == 200) ? response.data : false;
             } catch(e) { return false; }
         },
@@ -60,11 +60,30 @@ export default {
                 delete temp.matchId;
                 let body = JSON.stringify(temp);
 
-                let response = await Api().put(`matches/${data.matchId}`, body, {
+                let response = await Api().put(`matches/${data.matchId}`, body/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
+    
+                return (response.status == 204);
+            } catch(e) { return false; }
+        },
+        async resetMatchById({commit}, data) {
+            try {
+
+                let temp = {
+                    ...data
+                };
+                delete temp.accessToken;
+                delete temp.matchId;
+                let body = JSON.stringify(temp);
+
+                let response = await Api().post(`matches/${data.matchId}/reset`, body/*, {
+                    headers: {
+                        'Authorization': `Bearer ${data.accessToken}`
+                    }
+                }*/);
     
                 return (response.status == 204);
             } catch(e) { return false; }
@@ -79,22 +98,22 @@ export default {
                     second: data.second
                 });
 
-                let response = await Api().put(`matches/${data.matchId}/events/${data.eventId}`, body, {
+                let response = await Api().put(`matches/${data.matchId}/events/${data.eventId}`, body/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
 
                 return (response.status == 201);
             } catch(e) { return false; }
         },
         async deleteMatchEvent({commit}, data) {
             try {
-                let response = await Api().delete(`matches/${data.matchId}/events/${data.eventId}`, {
+                let response = await Api().delete(`matches/${data.matchId}/events/${data.eventId}`/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
                 return (response.status == 204);
             } catch(e) { return false; }
         },
@@ -105,11 +124,11 @@ export default {
                     attendance: data.attendance
                 });
 
-                let response = await Api().put(`matches/${data.matchId}/attendance`, body, {
+                let response = await Api().put(`matches/${data.matchId}/attendance`, body/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
 
                 return (response.status == 204);
             } catch(e) { return false; }
@@ -120,11 +139,11 @@ export default {
                 delete temp.matchId;
                 delete temp.accessToken;
                 
-                let response = await Api().post(`matches/${data.matchId}/events`, JSON.stringify(temp), {
+                let response = await Api().post(`matches/${data.matchId}/events`, JSON.stringify(temp)/*, {
                     headers: {
                         'Authorization': `Bearer ${data.accessToken}`
                     }
-                });
+                }*/);
 
                 return (response.status == 201) ? response.data.eventID : false;
             } catch(e) { return false; }
@@ -148,6 +167,15 @@ export default {
             });
     
             return response.data;
+        },
+        async getRating({commit}, data) {
+            let response = await Api().get('matches/rating', {
+                headers: {
+                    'Authorization': `Bearer ${data.accessToken}`
+                }
+            });
+
+            return response.data.rating;
         }
     },
     getters: {

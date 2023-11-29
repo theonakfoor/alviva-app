@@ -7,16 +7,24 @@ import MatchView from '../views/Match/MatchView.vue'
 
 import TeamProfile from '../views/Team/TeamProfile.vue'
 
-import RecapView from '../views/Recap/Recap.vue'
+import Recap from '../views/Recap/Recap.vue'
+
+import Admin from '../views/Admin/Admin.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      path: '/admin',
+      name: 'admin',
+      component: Admin,
+      beforeEnter: authGuard
+    },
+    {
       path: '/match/:id/score',
       name: 'match',
       component: Match,
-      beforeEnter: authGuard
+      //beforeEnter: authGuard
     },
     {
       path: '/match/:id',
@@ -26,7 +34,7 @@ const router = createRouter({
     {
       path: '/recap/:id',
       name: 'recapView',
-      component: RecapView
+      component: Recap
     },
     {
       path: '/team/:id',

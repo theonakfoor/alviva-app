@@ -19,9 +19,11 @@ export default {
         }
     },
     actions: {
-        async getAllTeams({commit}) {
+        async getAllTeams({commit}, data) {
 
-            let response = await Api().get(`teams`);
+            let offset = (data != undefined && 'offset' in data) ? data.offset : 0;
+
+            let response = await Api().get(`teams?offset=${offset}`);
 
             commit('SET_TEAMS_DATA', response.data)
             return response.data;
