@@ -93,7 +93,7 @@
                         <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar large blue mt-10 mb-10">
                         <br>
                         <strong>
-                            {{ this.matchInfo.teams.team1.club.clubName }} <br> {{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}
+                            {{ this.matchInfo.teams.team1.club.clubName }} <br> {{ this.matchInfo.teams.team1.league.leagueName }} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.ageDivision.toString().substr(2) : null }}
                         </strong>
                     </button>
                 </v-col>
@@ -102,7 +102,7 @@
                     <button class="mv__teamSurvey_teamButton red" @click="setRootingTeam(1)">
                         <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar large red mt-10 mb-10">
                         <br>
-                        <strong>{{ this.matchInfo.teams.team2.club.clubName }} <br> {{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</strong>
+                        <strong>{{ this.matchInfo.teams.team2.club.clubName }} <br> {{ this.matchInfo.teams.team2.league.leagueName }} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.ageDivision.toString().substr(2) : null }}</strong>
                     </button>
                 </v-col>
 
@@ -177,15 +177,15 @@
                 <hr>
 
                 <div class="mt-15">
-                    <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
+                    <img :src="(this.matchInfo.teams.team1.club.clubImage == null) ? 'https://images.vexels.com/media/users/3/134780/isolated/lists/f48f7caf77c310742b788d18b2743fa8-silhouette-emblem-shield.png' : this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
                     <img :src="vsIcon" class="vs_icon">
-                    <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
+                    <img :src="(this.matchInfo.teams.team2.club.clubImage == null) ? 'https://images.vexels.com/media/users/3/134780/isolated/lists/f48f7caf77c310742b788d18b2743fa8-silhouette-emblem-shield.png' : this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
                 </div>
 
                 <div class="mt-15">
-                    <h1>{{ this.matchInfo.teams.team1.club.clubName }} {{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</h1>
+                    <h1>{{ this.matchInfo.teams.team1.teamName }}</h1>
 					<h2>vs</h2>
-					<h1>{{ this.matchInfo.teams.team2.club.clubName }} {{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</h1>
+					<h1>{{ this.matchInfo.teams.team2.teamName }}</h1>
                 </div>
 
                 <v-row class="mv__initialLoader_status">
@@ -297,9 +297,9 @@
 
                     <!-- BEGIN Team Logos -->
                     <div class="mv__navStatus_teams my-auto">
-                        <img :src="this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
+                        <img :src="(this.matchInfo.teams.team1.club.clubImage == null) ? 'https://images.vexels.com/media/users/3/134780/isolated/lists/f48f7caf77c310742b788d18b2743fa8-silhouette-emblem-shield.png' : this.matchInfo.teams.team1.club.clubImage" class="g__clubAvatar blue">
                         <img :src="vsIcon" class="vs_icon">
-                        <img :src="this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
+                        <img :src="(this.matchInfo.teams.team2.club.clubImage == null) ? 'https://images.vexels.com/media/users/3/134780/isolated/lists/f48f7caf77c310742b788d18b2743fa8-silhouette-emblem-shield.png' : this.matchInfo.teams.team2.club.clubImage" class="g__clubAvatar red">
                     </div>
                     <!-- END Team Logos -->
 
@@ -334,7 +334,7 @@
                             <v-chip class="mv__pkScore blue mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team1.penaltyKickScore }}</v-chip>
                             <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
 
-                            <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ this.matchInfo.teams.team1.gender }}{{ this.matchInfo.teams.team1.ageDivision.toString().substr(2) }}</span>
+                            <span class="g__gradientText blue mv__teamName ">{{ this.matchInfo.teams.team1.club.clubName }}<br>{{ this.matchInfo.teams.team1.league.leagueName }} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.ageDivision.toString().substr(2) : null }}</span>
                             <span class="mv__coachName">{{ (this.matchInfo.teams.team1.coach != null) ? this.matchInfo.teams.team1.coach.lastName : "" }}</span>
 
                         </v-col>    
@@ -349,7 +349,7 @@
                             <v-chip class="mv__pkScore red mb-3" v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">{{ this.matchInfo.match.team2.penaltyKickScore }}</v-chip>
                             <br v-if="this.matchInfo.match.team1.penaltyKickScore > 0 || this.matchInfo.match.team2.penaltyKickScore > 0">
 
-                            <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ this.matchInfo.teams.team2.gender }}{{ this.matchInfo.teams.team2.ageDivision.toString().substr(2) }}</span>
+                            <span class="g__gradientText red mv__teamName ">{{ this.matchInfo.teams.team2.club.clubName }}<br>{{ this.matchInfo.teams.team2.league.leagueName }} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.ageDivision.toString().substr(2) : null }}</span>
                             <span class="mv__coachName">{{ (this.matchInfo.teams.team2.coach != null) ? this.matchInfo.teams.team2.coach.lastName : "" }}</span>
 
                         </v-col>

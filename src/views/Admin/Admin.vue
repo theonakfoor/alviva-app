@@ -83,9 +83,11 @@
         width="auto"
       > 
         <div style="background: white; padding: 20px; border-radius: 10px; min-width: 600px !important;">
+
             <!-- BEGIN Upload Interface -->
             <div v-if="this.uploadedTeams == null">
                 <h2 class="m-0"><strong>Upload New Teams</strong></h2>
+
                 <div class="a__dropbox my-4" id="a__dropbox" @drop="handleFileDrop" @dragover="handleDragOver">
                     <div>
                         <v-icon icon="mdi-file-upload" style="font-size: 50px"></v-icon> 
@@ -93,16 +95,34 @@
                         <small>CSV uploads only</small>
                     </div>
                 </div>
+
                 <div class="mb-4" style="background: rgba(131, 102, 250, 0.3); width: 100%; padding: 20px; border-radius: 15px; color: #8366fa; max-width: 600px;">
                     <v-icon icon="mdi-alert-circle-outline"></v-icon> <strong>Heads up</strong> 
-                    <p class="m-0 mt-3">Make sure to double-check that your upload files are following the correct CSV formatting guidelines. <a href="https://alviva-misc.s3.us-west-1.amazonaws.com/Alviva+Team+Upload+Format+Guidelines.csv" target="_blank">Click here to download the latest accepted format</a> if you do not currently have it. <br><br> Each individual file represents one individual team. Do not combine multiple teams on one file.</p>
+                    <p class="m-0 mt-3">
+                        Double-check that your upload files are following  <a href="https://alviva-misc.s3.us-west-1.amazonaws.com/Alviva+Team+Upload+Format+Guidelines.csv" target="_blank">the correct CSV format</a>. Each individual file represents one individual team. Do <strong>NOT</strong> combine multiple teams on one file.
+                        <br><br>
+                        <span @click="this.showFormatRules = !this.showFormatRules;" style="cursor: pointer;">
+                            <span v-if="!this.showFormatRules">Show full format guidelines <v-icon icon="mdi-chevron-down"></v-icon></span>
+                            <span v-if="this.showFormatRules">Hide full format guidelines <v-icon icon="mdi-chevron-up"></v-icon></span>
+                        </span>
+                        <div v-if="this.showFormatRules">
+                            <hr>
+                            Cells must be filled out in the correct order. If a value is blank, leave that cell empty and continue to the next. For example: Do <strong>NOT</strong> place a player's Image URL in the Player Number position if the Player Number is blank.
+                            <br><br>
+                            The Club, Coach and Team lines and <strong>at least one</strong> Player line are <strong>required</strong>. All Image URL, Player Number and Position cells are optional. All other cells are <strong>required</strong>. Assistant Coach and Manager lines are optional.
+                            <br><br>
+                            Multiple Assitant Coach and Player lines may be added. Only one Club, Coach and Team line may be included.
+                        </div>
+                    </p>
                 </div>
-                <div style="max-height: 200px !important; overflow-y: scroll !important;">
-                    <div class="d-flex justify-content-between mb-4" style="width: 100%;" v-for="file in this.uploadFiles" v-if="this.uploadFiles.length > 0">
+
+                <div style="max-height: 150px !important; overflow-y: scroll !important;" class="mb-4" v-if="this.uploadFiles.length > 0">
+                    <div class="d-flex justify-content-between mb-4" style="width: 100%;" v-for="file in this.uploadFiles">
                         <div class="my-auto"><v-icon icon="mdi-check-all" color="green"></v-icon> <span style="font-family: monospace"><strong>{{ file.name }}</strong></span> ({{ Math.floor(file.size/1000) }}KB)</div>
                         <v-icon icon="mdi-close" color="#cc0000" @click="this.uploadFiles.splice(this.uploadFiles.findIndex((f) => f.name == file.name && f.lastModified == file.lastModified), 1)"></v-icon>
                     </div>
                 </div>
+
                 <v-row>
                     <v-col :cols="(this.uploadFiles.length > 0) ? 3 : 12">
                         <button @click="this.uploadedTeams = null; this.uploadFiles = []; this.uploadDialog = false;" style="background: rgba(211, 211, 211, 0.5) !important; color: black; padding: 10px; border-radius: 10px; width: 100%;">Cancel</button>
@@ -111,6 +131,7 @@
                         <button @click="uploadTeams()" style="background:#8366fa; color: white; padding: 10px; border-radius: 10px; width: 100%;"><strong>Upload {{ this.uploadFiles.length }} Team{{ (this.uploadFiles.length > 1) ? 's' : '' }}</strong> <v-icon class="ml-1" icon="mdi-arrow-right"></v-icon></button>
                     </v-col>
                 </v-row>
+
                 <div class="d-flex mt-3" v-if="this.uploadingTeams">
                     <v-progress-circular
                         class="mr-2"
@@ -121,6 +142,7 @@
                 </div>
             </div>
             <!-- END Upload Interface -->
+
             <!-- BEGIN Confirmation Interface -->
             <div v-if="this.uploadedTeams != null">
                 <div style="font-size: 35px; color: green; text-align: center !important;" class="my-4">
@@ -128,6 +150,7 @@
                         <h3 class="m-0 mt-3">Created {{ this.uploadedTeams.total}} Team{{ (this.uploadedTeams.total > 1) ? "s" : "" }}</h3>
                         <p style="font-size: 20px; color: black;">Please review the created team{{ (this.uploadedTeams.total > 1) ? "s" : "" }} below.</p>
                 </div>
+
                 <div v-for="team in this.uploadedTeams.teams" class="mb-3">
                     <div :class="{'a__container':true}" @click="selectTeam(team.teamId); this.uploadDialog = false; this.uploadedTeams = null; this.uploadFiles = [];">
                         <div class="d-flex">
@@ -139,6 +162,9 @@
                         </div>
                     </div>
                 </div>
+
+                <center><p style="max-width: 450px; color: #bfbfbf;">If you do not see one of your uploaded teams above, please double-check it's file format and re-upload.</p></center>
+                
                 <v-row>
                     <v-col cols="12">
                         <button @click="this.uploadDialog = false; this.uploadedTeams = null; this.uploadFiles = [];" style="background: rgba(211, 211, 211, 0.5) !important; color: black; padding: 10px; border-radius: 10px; width: 100%;">Close</button>
@@ -337,7 +363,7 @@
                             
                             <br>
 
-                            <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam != null" :disabled="match.matchExists || this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createMatch(match.matchID)">Create Match</v-btn>
+                            <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam != null" :disabled="match.matchExists || this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createTGSMatch(match.matchID)">Create Match</v-btn>
                             <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam == null" :disabled="this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createTeamAndMatch(match.eventID, match.teamID, match.clubID, match.matchID)">Create Opponent Team & Match</v-btn> 
                             
                             <div class="d-flex mt-3" v-if="this.creatingMatch[match.matchID]">
@@ -639,6 +665,7 @@ export default {
             selectedTeam: null,
             selectedMatch: null,
             teamSearch: "",
+            showFormatRules: false,
             uploadDialog: false,
             uploadFiles: [],
             uploadingTeams: false,
@@ -739,7 +766,7 @@ export default {
                 this.creatingTeam = false;
             }
         },
-        async createMatch(matchId) {
+        async createTGSMatch(matchId) {
             let tgsMatch = this.teamInfo.data.opponentList.find(x => x.matchID == matchId);
             let idx = this.teamInfo.data.opponentList.findIndex(x => x.matchID == matchId);
 
@@ -775,7 +802,7 @@ export default {
 
             if(newTeam != null) {
                 this.teamInfo.data.opponentList[idx].existingTeam = newTeam.teamId;
-                this.createMatch(matchId);
+                this.createTGSMatch(matchId);
             }
         },
         async loadTeams() {
@@ -908,7 +935,7 @@ export default {
                 files: this.uploadFiles,
                 accessToken: await this.$auth0.getAccessTokenSilently()
             });
-            if(response.status == 201) {
+            if(response.status == 201 && response.data.total > 0) {
                 await this.loadTeams();
                 this.uploadedTeams = response.data;
             } else { 

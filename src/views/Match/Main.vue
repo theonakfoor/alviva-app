@@ -118,7 +118,7 @@
                 <h1 class="e__label mb-5 mt-8">Recaps <span style="color: #d3d3d3; font-weight: 200;">&bull; {{ this.recaps.results.length - this.viewed.length }} unseen</span></h1>
                 <div class="e__matchScroll">
                     <div v-for="recap in this.recaps.results" :class="{'my-auto':true, 'e__recap':true, 'live': (recap.period < 4), 'empty':(this.viewed.includes(recap.recapID)), 'mr-5':true}">
-                        <img :src="recap.thumbImage" class="e__recapAvatar" @click="redirect(`/recap/${recap.recapID}`)">
+                        <img :src="(recap.thumbImage == null) ? 'https://images.vexels.com/media/users/3/134780/isolated/lists/f48f7caf77c310742b788d18b2743fa8-silhouette-emblem-shield.png' : recap.thumbImage" class="e__recapAvatar" @click="redirect(`/recap/${recap.recapID}`)">
                     </div>                    
                 </div>
                 <!-- <hr class="my-8" style="background-color: #d3d3d3; height: 3px;"> -->
@@ -948,7 +948,7 @@ export default {
     },
     async mounted() {
         Pusher.logToConsole = true;
-        this.teams = await this.$store.dispatch('team/getAllTeams');
+        await this.loadTeams();
         await this.loadMatches();
         await this.loadRecapList();
         this.initPusherConnection();
@@ -1170,6 +1170,17 @@ export default {
                     this.teams.hasMore = teams.hasMore;
                     this.teams.offset = teams.offset;
                     break;
+            }
+        },
+        async loadTeams() {
+            this.teams = await this.$store.dispatch('team/getAllTeams');
+            while(this.teams.hasMore) {
+                let temp = await this.$store.dispatch('team/getAllTeams', {
+                    offset: this.teams.offset
+                });
+                this.teams.results.push(...temp.results);
+                this.teams.hasMore = temp.hasMore;
+                this.teams.offset = temp.offset;
             }
         },
         openCreateMatch() {
