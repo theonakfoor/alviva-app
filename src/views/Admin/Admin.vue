@@ -363,7 +363,7 @@
                             
                             <br>
 
-                            <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam != null" :disabled="match.matchExists || this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createMatch(match.matchID)">Create Match</v-btn>
+                            <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam != null" :disabled="match.matchExists || this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createTGSMatch(match.matchID)">Create Match</v-btn>
                             <v-btn style="background: #6847ED; color: white; width: 100%; border-radius: 10px; padding: 5px; text-transform: none; letter-spacing: none;" elevation="0" v-if="match.existingTeam == null" :disabled="this.teamInfo.teamInfo.existingTeam == null || this.creatingMatch[match.matchID]" @click="createTeamAndMatch(match.eventID, match.teamID, match.clubID, match.matchID)">Create Opponent Team & Match</v-btn> 
                             
                             <div class="d-flex mt-3" v-if="this.creatingMatch[match.matchID]">
@@ -766,7 +766,7 @@ export default {
                 this.creatingTeam = false;
             }
         },
-        async createMatch(matchId) {
+        async createTGSMatch(matchId) {
             let tgsMatch = this.teamInfo.data.opponentList.find(x => x.matchID == matchId);
             let idx = this.teamInfo.data.opponentList.findIndex(x => x.matchID == matchId);
 
@@ -802,7 +802,7 @@ export default {
 
             if(newTeam != null) {
                 this.teamInfo.data.opponentList[idx].existingTeam = newTeam.teamId;
-                this.createMatch(matchId);
+                this.createTGSMatch(matchId);
             }
         },
         async loadTeams() {

@@ -815,7 +815,7 @@
                                 Add goal for
                                 <div class="m__teamName blue">
                                     <p class="header">{{this.matchInfo.teams.team1.club.clubName}}</p>
-                                    {{this.matchInfo.teams.team1.league.leagueName}} {{this.matchInfo.teams.team1.gender}}{{this.matchInfo.teams.team1.ageDivision.toString().substr(2)}}
+                                    {{this.matchInfo.teams.team1.league.leagueName}} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team1.ageDivision.toString().substr(2) : null }}
                                 </div>
                                 <div class="m__teamScore blue">{{ this.matchInfo.match.team1.overallScore }}</div>
                             </div>
@@ -828,7 +828,7 @@
                                 Add goal for
                                 <div class="m__teamName red">
                                     <p class="header">{{this.matchInfo.teams.team2.club.clubName}}</p>
-                                    {{this.matchInfo.teams.team2.league.leagueName}} {{this.matchInfo.teams.team2.gender}}{{this.matchInfo.teams.team2.ageDivision.toString().substr(2)}}
+                                    {{this.matchInfo.teams.team2.league.leagueName}} {{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.gender : null }}{{ (this.matchInfo.teams.team1.league.leagueId != 2) ? this.matchInfo.teams.team2.ageDivision.toString().substr(2) : null }}
                                 </div>
                                 <div class="m__teamScore red">{{ this.matchInfo.match.team2.overallScore }}</div>
                             </div>
@@ -1739,7 +1739,7 @@ export default {
             }
         },
         getTeamName(team) {
-            return `${team.club.clubName} ${team.league.leagueName} ${team.gender}${team.ageDivision.toString().substr(2)}`;
+            return (team.league.leagueId != 2) ? `${team.club.clubName} ${team.league.leagueName} ${team.gender}${team.ageDivision.toString().substr(2)}` : `${team.club.clubName} ${team.league.leagueName}`;
         },
         getPlayerTitle(item) {
             return `${item.playerNumber} ${item.firstName} ${item.lastName}`; 
